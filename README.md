@@ -1,43 +1,42 @@
-# Astro Starter Kit: Minimal
+# recipes
 
-```sh
-npm create astro@latest -- --template minimal
-```
+A small recipe book built with Astro (server-rendered), Tailwind CSS v4,
+htmx, and Postgres via Prisma's ORM bindings.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Recipes are stored in a `recipes` table with a name, ingredients (one per line),
+and instructions.
 
-## 🚀 Project Structure
+## Requirements
 
-Inside of your Astro project, you'll see the following folders and files:
+- Node.js >= 22.23.4 (see `.nvmrc`)
+- A Postgres database
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Setup
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your Postgres connection string.
+3. Apply migrations: `npx prisma db migrate` (migrations live in `migrations/`).
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Commands
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (`dist/`) |
+| `npm run preview` | Serve the production build locally |
+| `npm run test` | Run unit tests (`node --test`) |
+| `npm run check` | Type-check the codebase (`astro check`) |
 
-## 🧞 Commands
+## Project layout
 
-All commands are run from the root of the project, from a terminal:
+- `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete)
+- `src/components/RecipeForm.astro` — the shared add/edit form
+- `src/lib/recipes.ts` — form parsing/validation + its tests (`src/lib/recipes.test.ts`)
+- `src/prisma/` — contract + ORM bootstrap (`db.ts`, generated `contract.json`/`.d.ts`)
+- `src/middleware.ts` — CSRF origin check + response security headers
+- `migrations/` — SQL migrations (apply with `npx prisma db migrate`)
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Notes
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- The list page shows all recipes; there is no pagination yet (fine for a small library).
+- The detail page's delete action is a form POST, guarded by the same-origin check in `src/middleware.ts`.

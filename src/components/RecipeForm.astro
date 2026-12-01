@@ -4,10 +4,12 @@ import type { FormValues, RecipeErrors } from '../lib/recipes';
 interface Props {
   errors?: RecipeErrors;
   values?: FormValues;
+  submitError?: string | null;
 }
 
 const errors = Astro.props.errors ?? {};
 const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '' };
+const submitError = Astro.props.submitError ?? null;
 
 const fieldClass =
   'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10';
@@ -29,6 +31,11 @@ const errorClass = 'text-xs text-red-700';
   hx-swap="outerHTML"
   class="space-y-6"
 >
+  {submitError && (
+    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      {submitError}
+    </p>
+  )}
   <div class="space-y-1.5">
     <label class={labelClass} for="name">Name</label>
     <input

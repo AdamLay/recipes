@@ -1,22 +1,44 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { db } from '../../prisma/db';
+import { getDb } from '../../prisma/db';
 import { ingredientLines } from '../../lib/recipes';
 
-const id = Number(Astro.params.id);
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
 const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 
-const recipe = Number.isInteger(id) && id > 0 ? await db.orm.public.Recipe.whereUnique({ id }).first() : null;
-
-if (recipe && Astro.request.method === 'POST') {
-  await db.orm.public.Recipe.where({ id }).delete();
+if (Astro.request.method === 'POST') {
+  if (!isValidId) {
+    return new Response('Bad request', { status: 400 });
+  }
+  try {
+    await getDb().orm.public.Recipe.where({ id }).delete();
+  } catch (err) {
+    console.error('Failed to delete recipe:', err);
+    return new Response('Failed to delete recipe', { status: 500 });
+  }
   if (isHtmx) {
+    // htmx swaps whatever comes back; 204 + HX-Redirect leaves the page via the redirect header.
     return new Response(null, { status: 204, headers: { 'HX-Redirect': '/' } });
   }
   return Astro.redirect('/', 302);
 }
 
-if (!recipe) Astro.response.status = 404;
+let recipe = null;
+let loadFailed = false;
+
+if (isValidId) {
+  try {
+    recipe = await getDb().orm.public.Recipe.whereUnique({ id }).first();
+  } catch (err) {
+    console.error('Failed to load recipe:', err);
+    loadFailed = true;
+  }
+}
+
+if (loadFailed) Astro.response.status = 500;
+else if (!recipe) Astro.response.status = 404;
 
 const ingredients = recipe ? ingredientLines(recipe.ingredients) : [];
 const added = recipe ? new Date(recipe.createdAt) : null;
@@ -24,7 +46,11 @@ const added = recipe ? new Date(recipe.createdAt) : null;
 
 <Layout title={recipe ? recipe.name : 'Recipe not found'}>
   {
-    recipe ? (
+    loadFailed ? (
+      <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700">
+        We couldn't load the recipe. Please try again in a moment.
+      </p>
+    ) : recipe ? (
       <>
         <div class="flex items-start justify-between gap-4">
           <div>
