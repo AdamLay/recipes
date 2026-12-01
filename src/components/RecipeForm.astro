@@ -1,0 +1,75 @@
+---
+import type { FormValues, RecipeErrors } from '../lib/recipes';
+
+interface Props {
+  errors?: RecipeErrors;
+  values?: FormValues;
+}
+
+const errors = Astro.props.errors ?? {};
+const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '' };
+
+const fieldClass =
+  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10';
+const labelClass = 'block text-sm font-medium text-stone-700';
+const errorClass = 'text-xs text-red-700';
+---
+
+<!--
+  Posts to its own page. htmx gets back just this form (see src/pages/recipes/new.astro)
+  and replaces it in place, so validation errors never reload the page.
+  Without JavaScript the plain method/action post still works.
+-->
+<form
+  id="recipe-form"
+  method="post"
+  action="/recipes/new"
+  hx-post="/recipes/new"
+  hx-target="#recipe-form"
+  hx-swap="outerHTML"
+  class="space-y-6"
+>
+  <div class="space-y-1.5">
+    <label class={labelClass} for="name">Name</label>
+    <input
+      id="name"
+      name="name"
+      type="text"
+      value={values.name}
+      maxlength="200"
+      required
+      aria-invalid={errors.name ? true : undefined}
+      class={fieldClass}
+    />
+    {errors.name && <p class={errorClass}>{errors.name}</p>}
+  </div>
+
+  <div class="space-y-1.5">
+    <label class={labelClass} for="ingredients">Ingredients</label>
+    <p class="text-xs text-stone-500">One per line.</p>
+    <textarea id="ingredients" name="ingredients" rows="8" class={fieldClass}>{values.ingredients}</textarea>
+  </div>
+
+  <div class="space-y-1.5">
+    <label class={labelClass} for="instructions">Method</label>
+    <textarea
+      id="instructions"
+      name="instructions"
+      rows="12"
+      required
+      aria-invalid={errors.instructions ? true : undefined}
+      class={fieldClass}
+    >{values.instructions}</textarea>
+    {errors.instructions && <p class={errorClass}>{errors.instructions}</p>}
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button
+      type="submit"
+      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60"
+    >
+      Save recipe
+    </button>
+    <span class="hidden text-xs text-stone-500 htmx-request:inline">Saving…</span>
+  </div>
+</form>

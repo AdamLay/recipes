@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+/*
+ * htmx puts .htmx-request on the element that made the request (the form), so the variant
+ * has to match both that element and its descendants — Tailwind has no built-in variant for it.
+ */
+@custom-variant htmx-request (&.htmx-request, .htmx-request &);

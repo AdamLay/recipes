@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RecipeForm from '../../components/RecipeForm.astro';
+import { db } from '../../prisma/db';
+import { emptyValues, parseRecipeForm, type RecipeErrors, type FormValues } from '../../lib/recipes';
+
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+let errors: RecipeErrors = {};
+let values: FormValues = emptyValues;
+
+if (Astro.request.method === 'POST') {
+  const result = parseRecipeForm(await Astro.request.formData());
+
+  if (result.ok) {
+    const recipe = await db.orm.public.Recipe.create(result.data);
+    if (isHtmx) {
+      // htmx swaps whatever comes back, so a redirect header is the only clean way to leave the form.
+      return new Response(null, { status: 204, headers: { 'HX-Redirect': `/recipes/${recipe.id}` } });
+    }
+    return Astro.redirect(`/recipes/${recipe.id}`, 302);
+  }
+
+  errors = result.errors;
+  values = result.values;
+  // htmx swaps 2xx responses only, so the re-rendered form has to come back as a success.
+  if (!isHtmx) Astro.response.status = 422;
+}
+---
+
+{
+  isHtmx ? (
+    <RecipeForm errors={errors} values={values} />
+  ) : (
+    <Layout title="Add recipe">
+      <h1 class="mb-6 text-2xl font-semibold tracking-tight">Add recipe</h1>
+      <RecipeForm errors={errors} values={values} />
+    </Layout>
+  )
+}

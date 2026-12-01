@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { db } from '../../prisma/db';
+import { ingredientLines } from '../../lib/recipes';
+
+const id = Number(Astro.params.id);
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+const recipe = Number.isInteger(id) && id > 0 ? await db.orm.public.Recipe.whereUnique({ id }).first() : null;
+
+if (recipe && Astro.request.method === 'POST') {
+  await db.orm.public.Recipe.where({ id }).delete();
+  if (isHtmx) {
+    return new Response(null, { status: 204, headers: { 'HX-Redirect': '/' } });
+  }
+  return Astro.redirect('/', 302);
+}
+
+if (!recipe) Astro.response.status = 404;
+
+const ingredients = recipe ? ingredientLines(recipe.ingredients) : [];
+const added = recipe ? new Date(recipe.createdAt) : null;
+---
+
+<Layout title={recipe ? recipe.name : 'Recipe not found'}>
+  {
+    recipe ? (
+      <>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight">{recipe.name}</h1>
+            {added && !Number.isNaN(added.getTime()) && (
+              <p class="mt-1 text-sm text-stone-500">
+                Added{' '}
+                <time datetime={added.toISOString()}>
+                  {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(added)}
+                </time>
+              </p>
+            )}
+          </div>
+
+          <!-- Posts to this same page; the POST branch above deletes the row and sends us home. -->
+          <form
+            method="post"
+            action={`/recipes/${recipe.id}`}
+            hx-post={`/recipes/${recipe.id}`}
+            hx-confirm="Delete this recipe?"
+            class="shrink-0"
+          >
+            <button
+              type="submit"
+              class="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 htmx-request:opacity-60"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+
+        <section class="mt-8">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500">Ingredients</h2>
+          {ingredients.length === 0 ? (
+            <p class="mt-3 text-sm text-stone-500">No ingredients listed.</p>
+          ) : (
+            <ul class="mt-3 space-y-1.5 border-l-2 border-stone-200 pl-4 text-sm">
+              {ingredients.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section class="mt-8">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500">Method</h2>
+          <div class="mt-3 text-sm leading-relaxed whitespace-pre-line">{recipe.instructions}</div>
+        </section>
+
+        <a href="/" class="mt-10 inline-block text-sm text-stone-600 underline underline-offset-4">
+          All recipes
+        </a>
+      </>
+    ) : (
+      <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600">
+        No recipe with that id. <a href="/" class="font-medium text-stone-900 underline">All recipes</a>
+      </p>
+    )
+  }
+</Layout>
