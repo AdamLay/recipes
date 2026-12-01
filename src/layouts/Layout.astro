@@ -24,35 +24,43 @@ const isCurrent = (href: string) =>
     <meta name="description" content="A small recipe book — save recipes, tag ingredients, keep them close." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add('dark');
+    </script>
     <script>
       import 'htmx.org';
     </script>
   </head>
-  <body class="flex min-h-full flex-col bg-stone-50 text-stone-900 antialiased">
-    <header class="border-b border-stone-200 bg-white">
+  <body class="flex min-h-full flex-col bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+    <header class="border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
       <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4">
         <a href="/" class="text-lg font-semibold tracking-tight">Recipes</a>
-        <nav class="flex items-center gap-1 text-sm">
-          {
-            nav.map((item) => (
-              <a
-                href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-                class:list={[
-                  'rounded-md px-3 py-1.5 transition-colors hover:bg-stone-100',
-                  isCurrent(item.href) ? 'bg-stone-900 text-white hover:bg-stone-900' : 'text-stone-600',
-                ]}
-              >
-                {item.label}
-              </a>
-            ))
-          }
-        </nav>
+        <div>
+          <nav class="flex items-center gap-1 text-sm">
+            {
+              nav.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class:list={[
+                    'rounded-md px-3 py-1.5 transition-colors hover:bg-stone-100 dark:hover:bg-stone-800',
+                    isCurrent(item.href)
+                      ? 'bg-stone-900 text-white hover:bg-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-100'
+                      : 'text-stone-600 dark:text-stone-400',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
       </div>
     </header>
 
     <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
       <slot />
     </main>
+
   </body>
 </html>

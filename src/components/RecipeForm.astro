@@ -12,9 +12,9 @@ const values = Astro.props.values ?? { name: '', ingredients: '', instructions: 
 const submitError = Astro.props.submitError ?? null;
 
 const fieldClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10';
-const labelClass = 'block text-sm font-medium text-stone-700';
-const errorClass = 'text-xs text-red-700';
+  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
+const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
+const errorClass = 'text-xs text-red-700 dark:text-red-400';
 ---
 
 <!--
@@ -32,7 +32,7 @@ const errorClass = 'text-xs text-red-700';
   class="space-y-6"
 >
   {submitError && (
-    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
       {submitError}
     </p>
   )}
@@ -53,7 +53,7 @@ const errorClass = 'text-xs text-red-700';
 
   <div class="space-y-1.5">
     <label class={labelClass} for="ingredients">Ingredients</label>
-    <p class="text-xs text-stone-500">One per line.</p>
+    <p class="text-xs text-stone-500 dark:text-stone-400">One per line.</p>
     <textarea id="ingredients" name="ingredients" rows="8" class={fieldClass}>{values.ingredients}</textarea>
   </div>
 
@@ -73,10 +73,10 @@ const errorClass = 'text-xs text-red-700';
   <div class="flex items-center gap-3">
     <button
       type="submit"
-      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60"
+      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
     >
       Save recipe
     </button>
-    <span class="hidden text-xs text-stone-500 htmx-request:inline">Saving…</span>
+    <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
   </div>
 </form>

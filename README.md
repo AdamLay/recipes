@@ -13,19 +13,19 @@ and instructions.
 
 ## Setup
 
-1. Install dependencies: `npm install`
+1. Install dependencies: `pnpm install`
 2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your Postgres connection string.
-3. Apply migrations: `npx prisma db migrate` (migrations live in `migrations/`).
+3. Apply migrations: `pnpm exec prisma db migrate` (migrations live in `migrations/`).
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build (`dist/`) |
-| `npm run preview` | Serve the production build locally |
-| `npm run test` | Run unit tests (`node --test`) |
-| `npm run check` | Type-check the codebase (`astro check`) |
+| `pnpm dev` | Start the dev server |
+| `pnpm build` | Production build (`dist/`) |
+| `pnpm preview` | Serve the production build locally |
+| `pnpm test` | Run unit tests (`node --test`) |
+| `pnpm check` | Type-check the codebase (`astro check`) |
 
 ## Project layout
 
@@ -34,7 +34,7 @@ and instructions.
 - `src/lib/recipes.ts` — form parsing/validation + its tests (`src/lib/recipes.test.ts`)
 - `src/prisma/` — contract + ORM bootstrap (`db.ts`, generated `contract.json`/`.d.ts`)
 - `src/middleware.ts` — CSRF origin check + response security headers
-- `migrations/` — SQL migrations (apply with `npx prisma db migrate`)
+- `migrations/` — SQL migrations (apply with `pnpm exec prisma db migrate`)
 
 ## Notes
 
