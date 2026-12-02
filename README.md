@@ -17,6 +17,21 @@ and instructions.
 2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your Postgres connection string.
 3. Apply migrations: `pnpm exec prisma db migrate` (migrations live in `migrations/`).
 
+## Docker
+
+Build and run the full stack (Postgres, migrations, app) in one command:
+
+```bash
+docker compose up --build
+```
+
+The app listens on `http://localhost:8080`. The `migrate` one-shot service applies
+the on-disk migrations before the app starts; Postgres data persists in the `pgdata` volume.
+Override the Postgres credentials via environment or a repo-local `.env` (compose reads it):
+`PG_USER`, `PG_PASSWORD`, `PG_DB` (defaults `postgres` / `postgres` / `recipes`).
+
+To build just the app image: `docker build -t recipes .`
+
 ## Commands
 
 | Command | What it does |
@@ -32,6 +47,11 @@ and instructions.
 - `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete)
 - `src/components/RecipeForm.astro` — the shared add/edit form
 - `src/lib/recipes.ts` — form parsing/validation + its tests (`src/lib/recipes.test.ts`)
+- `src/pages/breads/` — the bread calculator: `/breads` (list), `/breads/new` (create), `/breads/[id]` (detail + scale to a flour amount + save preset), `/breads/[id]/save` (preset save), `/breads/presets` (list of saved presets), `/breads/presets/[id]` (preset delete)
+- `src/components/BreadForm.astro` — the shared bread-recipe form; `src/components/SavePresetForm.astro` — the shared preset-save form
+- `src/lib/bread.ts` — baker's-percentage parsing/derivation + preset snapshot parsing + its tests (`src/lib/bread.test.ts`)
+
+Bread recipes are stored as ingredients as a percent of the flour weight (flour is the 100% base), with an optional free-text `duration` (e.g. "4–5 hours") and free-text `steps` (one step per line) alongside the name. On a bread's detail page, entering a flour amount derives each ingredient: `grams = flour × percent / 100`. From a calculated result you can save a named preset (e.g. "2 bagels"): a snapshot of the derived amounts that survives edits to the recipe (spelled-out source name kept as display, plus a link to the source recipe by id). Presets are listed and deleted at `/breads/presets`.
 - `src/prisma/` — contract + ORM bootstrap (`db.ts`, generated `contract.json`/`.d.ts`)
 - `src/middleware.ts` — CSRF origin check + response security headers
 - `migrations/` — SQL migrations (apply with `pnpm exec prisma db migrate`)

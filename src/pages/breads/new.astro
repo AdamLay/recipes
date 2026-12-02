@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BreadForm from '../../components/BreadForm.astro';
+import { getDb } from '../../prisma/db';
+import { emptyBreadValues, parseBreadForm, type BreadErrors, type BreadFormValues } from '../../lib/bread';
+
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+let errors: BreadErrors = {};
+let values: BreadFormValues = emptyBreadValues;
+let submitError: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const result = parseBreadForm(await Astro.request.formData());
+
+  if (result.ok) {
+    try {
+      const bread = await getDb().orm.public.BreadRecipe.create(result.data);
+      if (isHtmx) {
+        // htmx swaps whatever comes back, so a redirect header is the only clean way to leave the form.
+        return new Response(null, { status: 204, headers: { 'HX-Redirect': `/breads/${bread.id}` } });
+      }
+      return Astro.redirect(`/breads/${bread.id}`, 302);
+    } catch (err) {
+      console.error('Failed to create bread recipe:', err);
+      values = {
+        name: result.data.name,
+        duration: result.data.duration,
+        steps: result.data.steps,
+        ingredients: result.data.ingredients.map((i) => `${i.name}: ${i.percent}`).join('\n'),
+      };
+      submitError = "We couldn't save the bread recipe. Please try again.";
+      // htmx swaps 2xx only; for it the form (with the banner) comes back as a success.
+      if (!isHtmx) Astro.response.status = 500;
+    }
+  } else {
+    errors = result.errors;
+    values = result.values;
+    // htmx swaps 2xx responses only, so the re-rendered form has to come back as a success.
+    if (!isHtmx) Astro.response.status = 422;
+  }
+}
+---
+
+{
+  isHtmx ? (
+    <BreadForm action="/breads/new" errors={errors} values={values} submitError={submitError} />
+  ) : (
+    <Layout title="Add bread recipe">
+      <h1 class="mb-6 text-2xl font-semibold tracking-tight">Add bread recipe</h1>
+      <BreadForm action="/breads/new" errors={errors} values={values} submitError={submitError} />
+    </Layout>
+  )
+}

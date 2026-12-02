@@ -1,0 +1,142 @@
+[
+  {
+    "id": "column.public.BreadRecipe.duration",
+    "label": "Add column \"duration\" to \"BreadRecipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "duration",
+        "table": "BreadRecipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"duration\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "duration"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"duration\" on \"BreadRecipe\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"duration\"",
+        "sql": "ALTER TABLE \"public\".\"BreadRecipe\" ADD COLUMN \"duration\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"duration\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "duration"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"duration\" on \"BreadRecipe\""
+        }
+      },
+      {
+        "description": "verify column \"duration\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "duration",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"duration\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "duration",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.BreadRecipe.steps",
+    "label": "Add column \"steps\" to \"BreadRecipe\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "steps",
+        "table": "BreadRecipe"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"steps\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "steps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"steps\" on \"BreadRecipe\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"steps\"",
+        "sql": "ALTER TABLE \"public\".\"BreadRecipe\" ADD COLUMN \"steps\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"steps\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "steps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"steps\" on \"BreadRecipe\""
+        }
+      },
+      {
+        "description": "verify column \"steps\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "steps",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"steps\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "BreadRecipe",
+          "steps",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

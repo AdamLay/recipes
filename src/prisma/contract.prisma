@@ -8,3 +8,31 @@ model Recipe {
   instructions String
   createdAt    DateTime @default(now())
 }
+
+model BreadRecipe {
+  id          Int      @id @default(autoincrement())
+  name        String
+  // How long the bread takes to prove and make, e.g. "4–5 hours". Free text — proof times vary by dough.
+  duration    String   @default("")
+  // Any specific steps or notes for this type of bread, one per line. Free text.
+  steps       String   @default("")
+  // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
+  // Holds [{ "name": "Water", "percent": 60 }] — percent of the flour weight.
+  ingredients Jsonb    @default(json`[]`)
+  createdAt   DateTime @default(now())
+}
+
+model BreadPreset {
+  id          Int      @id @default(autoincrement())
+  name        String
+  // The bread recipe this preset was saved from — the live link target.
+  // breadName below keeps the display working even if the recipe is deleted.
+  breadId     Int?
+  // The bread recipe's name at save time, for display (source recipe may be gone).
+  breadName   String
+  flourGrams  Float    @default(0)
+  // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
+  // Holds [{ "name": "Water", "grams": 150 }] — the derived amounts.
+  ingredients Jsonb    @default(json`[]`)
+  createdAt   DateTime @default(now())
+}

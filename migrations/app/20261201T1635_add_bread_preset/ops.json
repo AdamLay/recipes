@@ -1,0 +1,51 @@
+[
+  {
+    "id": "table.BreadPreset",
+    "label": "Create table \"BreadPreset\"",
+    "summary": "Creates table \"BreadPreset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BreadPreset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BreadPreset\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BreadPreset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BreadPreset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BreadPreset\"",
+        "sql": "CREATE TABLE \"public\".\"BreadPreset\" (\n  \"breadName\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"flourGrams\" float8 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"ingredients\" jsonb DEFAULT '[]'::jsonb NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BreadPreset\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BreadPreset\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BreadPreset\""
+        }
+      }
+    ]
+  }
+]

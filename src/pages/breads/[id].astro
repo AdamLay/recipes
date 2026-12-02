@@ -1,0 +1,194 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SavePresetForm from '../../components/SavePresetForm.astro';
+import { getDb } from '../../prisma/db';
+import {
+  breadIngredients,
+  deriveIngredients,
+  parseFlourAmount,
+  roundGrams,
+  type DerivedIngredient,
+} from '../../lib/bread';
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
+
+let recipe = null;
+let loadFailed = false;
+if (isValidId) {
+  try {
+    recipe = await getDb().orm.public.BreadRecipe.whereUnique({ id }).first();
+  } catch (err) {
+    console.error('Failed to load bread recipe:', err);
+    loadFailed = true;
+  }
+}
+
+if (loadFailed) Astro.response.status = 500;
+else if (!recipe) Astro.response.status = 404;
+
+const ingredients = recipe ? breadIngredients(recipe.ingredients) : [];
+const added = recipe ? new Date(recipe.createdAt) : null;
+
+// Scaling: POST the flour amount, re-render with derived amounts.
+let flourValue = '';
+let flourError: string | null = null;
+let derived: DerivedIngredient[] | null = null;
+let resultFlour = 0;
+
+if (Astro.request.method === 'POST' && recipe) {
+  const form = await Astro.request.formData();
+  flourValue = String(form.get('flour') ?? '');
+  const flour = parseFlourAmount(flourValue);
+  if (flour === null) {
+    flourError = 'Enter a flour amount in grams, e.g. 500.';
+  } else {
+    resultFlour = flour;
+    derived = deriveIngredients(ingredients, flour);
+  }
+}
+---
+
+<Layout title={recipe ? recipe.name : 'Bread not found'}>
+  {
+    loadFailed ? (
+      <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        We couldn't load the bread recipe. Please try again in a moment.
+      </p>
+    ) : recipe ? (
+      <>
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">{recipe.name}</h1>
+          {recipe.duration && (
+            <p class="mt-2 inline-flex items-baseline gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-medium text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <span class="text-xs font-medium uppercase tracking-wide opacity-70">Duration</span>
+              {recipe.duration}
+            </p>
+          )}
+          {added && !Number.isNaN(added.getTime()) && (
+            <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+              Added{' '}
+              <time datetime={added.toISOString()}>
+                {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(added)}
+              </time>
+            </p>
+          )}
+          <p class="mt-3">
+            <a href={`/breads/${recipe.id}/edit`} class="text-sm font-medium text-stone-900 underline underline-offset-4 dark:text-stone-100">Edit recipe</a>
+          </p>
+        </div>
+
+        <section class="mt-8">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Recipe</h2>
+          {ingredients.length === 0 ? (
+            <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">No ingredients listed.</p>
+          ) : (
+            <ul class="mt-3 space-y-1.5 border-l-2 border-stone-200 pl-4 text-sm dark:border-stone-700">
+              {ingredients.map((ingredient) => (
+                <li>
+                  <span class="font-medium">{ingredient.name}</span>
+                  <span class="text-stone-500 dark:text-stone-400"> — {ingredient.percent}%</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {recipe.steps && (
+          <section class="mt-8">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+              Steps / notes
+            </h2>
+            <p class="mt-3 whitespace-pre-line text-sm text-stone-700 dark:text-stone-300">{recipe.steps}</p>
+          </section>
+        )}
+
+        <section class="mt-8">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+            Scale to a flour amount
+          </h2>
+          <form method="post" action={`/breads/${recipe.id}`} class="mt-3 flex items-end gap-3">
+            <div class="flex-1 space-y-1.5">
+              <label class="block text-sm font-medium text-stone-700 dark:text-stone-300" for="flour">
+                Flour amount (g)
+              </label>
+              <input
+                id="flour"
+                name="flour"
+                type="number"
+                min="0"
+                step="any"
+                required
+                placeholder="e.g. 500"
+                value={flourValue}
+                class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10"
+              />
+            </div>
+            <button
+              type="submit"
+              class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+            >
+              Calculate
+            </button>
+          </form>
+          {flourError && (
+            <p role="alert" class="mt-2 text-xs text-red-700 dark:text-red-400">{flourError}</p>
+          )}
+          {derived && (
+            <div class="mt-4 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-stone-100 text-left text-xs uppercase tracking-wide text-stone-500 dark:bg-stone-800 dark:text-stone-400">
+                    <th class="px-4 py-2 font-medium">Ingredient</th>
+                    <th class="px-4 py-2 font-medium">Flour</th>
+                    <th class="px-4 py-2 text-right font-medium">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t border-stone-200 dark:border-stone-800">
+                    <td class="px-4 py-2 font-medium">Flour</td>
+                    <td class="px-4 py-2 text-stone-500 dark:text-stone-400">100%</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{roundGrams(resultFlour)} g</td>
+                  </tr>
+                  {derived.map((ingredient) => (
+                    <tr class="border-t border-stone-200 dark:border-stone-800">
+                      <td class="px-4 py-2">{ingredient.name}</td>
+                      <td class="px-4 py-2 text-stone-500 dark:text-stone-400">{ingredient.percent}%</td>
+                      <td class="px-4 py-2 text-right tabular-nums">{ingredient.grams} g</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section class="mt-8 border-t border-stone-200 pt-6 dark:border-stone-800">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+            Save this calculation
+          </h2>
+          <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Snapshot the derived amounts as a named preset you can view and delete later.
+          </p>
+          <div class="mt-3">
+            <SavePresetForm action={`/breads/${recipe.id}/save`} values={{ name: '', flour: flourValue }} />
+          </div>
+        </section>
+
+        <div class="mt-10 flex items-center gap-4">
+          <a href="/breads" class="text-sm text-stone-600 underline underline-offset-4 dark:text-stone-400">
+            All bread recipes
+          </a>
+          <a href="/breads/presets" class="text-sm text-stone-600 underline underline-offset-4 dark:text-stone-400">
+            Saved presets
+          </a>
+        </div>
+      </>
+    ) : (
+      <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+        No bread recipe with that id. <a href="/breads" class="font-medium text-stone-900 underline dark:text-stone-100">All bread recipes</a>
+      </p>
+    )
+  }
+</Layout>

@@ -10,10 +10,21 @@ const { title } = Astro.props;
 const nav = [
   { href: '/', label: 'All recipes' },
   { href: '/recipes/new', label: 'Add recipe' },
+  { href: '/breads', label: 'Bread calculator' },
+  { href: '/breads/presets', label: 'Presets' },
 ];
 
-const isCurrent = (href: string) =>
-  href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href);
+// Longest matching href wins so "/breads" doesn't stay current on "/breads/presets".
+const currentHref = nav.reduce(
+  (best, item) => {
+    const match =
+      item.href === '/'
+        ? Astro.url.pathname === '/'
+        : Astro.url.pathname.startsWith(item.href);
+    return match && item.href.length > best.length ? item.href : best;
+  },
+  '',
+);
 ---
 
 <!doctype html>
@@ -41,10 +52,10 @@ const isCurrent = (href: string) =>
               nav.map((item) => (
                 <a
                   href={item.href}
-                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  aria-current={currentHref === item.href ? 'page' : undefined}
                   class:list={[
                     'rounded-md px-3 py-1.5 transition-colors hover:bg-stone-100 dark:hover:bg-stone-800',
-                    isCurrent(item.href)
+                    currentHref === item.href
                       ? 'bg-stone-900 text-white hover:bg-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-100'
                       : 'text-stone-600 dark:text-stone-400',
                   ]}

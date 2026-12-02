@@ -1,0 +1,116 @@
+---
+import type { BreadFormValues, BreadErrors } from '../lib/bread';
+
+interface Props {
+  action: string;
+  errors?: BreadErrors;
+  values?: BreadFormValues;
+  submitError?: string | null;
+  submitLabel?: string;
+}
+
+const action = Astro.props.action;
+const errors = Astro.props.errors ?? {};
+const submitLabel = Astro.props.submitLabel ?? 'Save bread recipe';
+const values = Astro.props.values ?? { name: '', duration: '', steps: '', ingredients: '' };
+const submitError = Astro.props.submitError ?? null;
+
+const fieldClass =
+  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
+const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
+const errorClass = 'text-xs text-red-700 dark:text-red-400';
+---
+
+<!--
+  Posts to its own page. htmx gets back just this form (see src/pages/breads/new.astro)
+  and replaces it in place, so validation errors never reload the page.
+  Without JavaScript the plain method/action post still works.
+-->
+<form
+  id="bread-form"
+  method="post"
+  action={action}
+  hx-post={action}
+  hx-target="#bread-form"
+  hx-swap="outerHTML"
+  class="space-y-6"
+>
+  {submitError && (
+    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+      {submitError}
+    </p>
+  )}
+  <div class="space-y-1.5">
+    <label class={labelClass} for="name">Name</label>
+    <input
+      id="name"
+      name="name"
+      type="text"
+      value={values.name}
+      maxlength="200"
+      required
+      aria-invalid={errors.name ? true : undefined}
+      class={fieldClass}
+    />
+    {errors.name && <p class={errorClass}>{errors.name}</p>}
+  </div>
+
+  <div class="space-y-1.5">
+    <label class={labelClass} for="duration">Duration</label>
+    <p class="text-xs text-stone-500 dark:text-stone-400">
+      How long the bread takes to prove and make, e.g. <code>4–5 hours</code>. Optional.
+    </p>
+    <input
+      id="duration"
+      name="duration"
+      type="text"
+      value={values.duration}
+      maxlength="200"
+      placeholder="e.g. 4–5 hours"
+      aria-invalid={errors.duration ? true : undefined}
+      class={fieldClass}
+    />
+    {errors.duration && <p class={errorClass}>{errors.duration}</p>}
+  </div>
+
+  <div class="space-y-1.5">
+    <label class={labelClass} for="steps">Steps / notes</label>
+    <p class="text-xs text-stone-500 dark:text-stone-400">
+      Any specific steps or notes for this type of bread — one per line. Optional.
+    </p>
+    <textarea
+      id="steps"
+      name="steps"
+      rows="6"
+      aria-invalid={errors.steps ? true : undefined}
+      class={fieldClass}
+    >{values.steps}</textarea>
+    {errors.steps && <p class={errorClass}>{errors.steps}</p>}
+  </div>
+
+  <div class="space-y-1.5">
+    <label class={labelClass} for="ingredients">Ingredients</label>
+    <p class="text-xs text-stone-500 dark:text-stone-400">
+      One per line, as a percent of the flour weight — e.g. <code>Water: 60</code>, <code>Salt: 2</code>.
+      Flour itself is the 100% base and is not listed.
+    </p>
+    <textarea
+      id="ingredients"
+      name="ingredients"
+      rows="8"
+      aria-invalid={errors.ingredients ? true : undefined}
+      class={fieldClass}
+    >{values.ingredients}</textarea>
+    {errors.ingredients && <p class={errorClass}>{errors.ingredients}</p>}
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button
+      type="submit"
+      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+    >
+      {submitLabel}
+    </button>
+    <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
+  </div>
+</form>

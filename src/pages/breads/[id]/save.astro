@@ -1,0 +1,111 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SavePresetForm from '../../../components/SavePresetForm.astro';
+import { getDb } from '../../../prisma/db';
+import {
+  emptyBreadPresetValues,
+  parseBreadPresetForm,
+  presetIngredients,
+  breadIngredients,
+  type BreadPresetErrors,
+  type BreadPresetFormValues,
+} from '../../../lib/bread';
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+if (Astro.request.method !== 'POST') {
+  return Astro.redirect(isValidId ? `/breads/${id}` : '/breads', 302);
+}
+
+let recipe = null;
+let loadFailed = false;
+if (isValidId) {
+  try {
+    recipe = await getDb().orm.public.BreadRecipe.whereUnique({ id }).first();
+  } catch (err) {
+    console.error('Failed to load bread recipe:', err);
+    loadFailed = true;
+  }
+}
+
+let errors: BreadPresetErrors = {};
+let values: BreadPresetFormValues = emptyBreadPresetValues;
+let submitError: string | null = null;
+
+if (loadFailed) Astro.response.status = 500;
+if (!loadFailed && !recipe) Astro.response.status = 404;
+
+if (!loadFailed && recipe) {
+  const result = parseBreadPresetForm(await Astro.request.formData());
+
+  if (result.ok) {
+    try {
+      await getDb().orm.public.BreadPreset.create({
+        name: result.data.name,
+        breadId: recipe.id,
+        breadName: recipe.name,
+        flourGrams: result.data.flourGrams,
+        ingredients: presetIngredients(breadIngredients(recipe.ingredients), result.data.flourGrams),
+      });
+      if (isHtmx) {
+        // htmx swaps whatever comes back; 204 + HX-Redirect leaves the page.
+        return new Response(null, { status: 204, headers: { 'HX-Redirect': '/breads/presets' } });
+      }
+      return Astro.redirect('/breads/presets', 302);
+    } catch (err) {
+      console.error('Failed to create bread preset:', err);
+      values = {
+        name: result.data.name,
+        flour: String(result.data.flourGrams),
+      };
+      submitError = "We couldn't save the preset. Please try again.";
+      if (!isHtmx) Astro.response.status = 500;
+    }
+  } else {
+    errors = result.errors;
+    values = result.values;
+    // htmx swaps 2xx responses only, so the re-rendered form has to come back as a success.
+    if (!isHtmx) Astro.response.status = 422;
+  }
+}
+---
+
+{
+  loadFailed ? (
+    isHtmx ? (
+      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        We couldn't load the bread recipe. Please try again in a moment.
+      </p>
+    ) : (
+      <Layout title="Save preset">
+        <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+          We couldn't load the bread recipe. Please try again in a moment.
+        </p>
+      </Layout>
+    )
+  ) : !recipe ? (
+    isHtmx ? (
+      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        No bread recipe with that id.
+      </p>
+    ) : (
+      <Layout title="Save preset">
+        <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+          No bread recipe with that id.
+        </p>
+      </Layout>
+    )
+  ) : (
+    isHtmx ? (
+      <SavePresetForm action={`/breads/${recipe.id}/save`} errors={errors} values={values} submitError={submitError} />
+    ) : (
+      <Layout title="Save preset">
+        <h1 class="mb-6 text-2xl font-semibold tracking-tight">Save preset</h1>
+        <SavePresetForm action={`/breads/${recipe.id}/save`} errors={errors} values={values} submitError={submitError} />
+      </Layout>
+    )
+  )
+}

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'39aab3912d2d6c51baaa2ca884f90bd789b5a4e647c38b3276c79b047c79254a'>;
+  StorageHashBase<'a9a458cbc855e86a8b67d39d68c9541419dd87020e736d5ee92a47abf058ad54'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -303,6 +303,25 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_BreadPreset = {
+    breadId: FieldOutputTypes['public']['BreadPreset']['breadId'];
+    breadName: FieldOutputTypes['public']['BreadPreset']['breadName'];
+    createdAt: FieldOutputTypes['public']['BreadPreset']['createdAt'];
+    flourGrams: FieldOutputTypes['public']['BreadPreset']['flourGrams'];
+    id: FieldOutputTypes['public']['BreadPreset']['id'];
+    ingredients: FieldOutputTypes['public']['BreadPreset']['ingredients'];
+    name: FieldOutputTypes['public']['BreadPreset']['name'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_BreadRecipe = {
+    createdAt: FieldOutputTypes['public']['BreadRecipe']['createdAt'];
+    duration: FieldOutputTypes['public']['BreadRecipe']['duration'];
+    id: FieldOutputTypes['public']['BreadRecipe']['id'];
+    ingredients: FieldOutputTypes['public']['BreadRecipe']['ingredients'];
+    name: FieldOutputTypes['public']['BreadRecipe']['name'];
+    steps: FieldOutputTypes['public']['BreadRecipe']['steps'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Recipe = {
     createdAt: FieldOutputTypes['public']['Recipe']['createdAt'];
     id: FieldOutputTypes['public']['Recipe']['id'];
@@ -315,6 +334,8 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    BreadPreset: Models.public_BreadPreset;
+    BreadRecipe: Models.public_BreadRecipe;
     Recipe: Models.public_Recipe;
   };
 };
@@ -337,6 +358,132 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly BreadPreset: {
+              columns: {
+                readonly breadId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly breadName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly flourGrams: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly ingredients: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly BreadRecipe: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly duration: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly ingredients: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly steps: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Recipe: {
               columns: {
                 readonly createdAt: {
@@ -396,12 +543,115 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly BreadPreset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BreadPreset';
+    };
+    readonly BreadRecipe: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BreadRecipe';
+    };
     readonly Recipe: { readonly namespace: 'public' & NamespaceId; readonly model: 'Recipe' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly BreadPreset: {
+            readonly fields: {
+              readonly breadId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly breadName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly flourGrams: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ingredients: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'BreadPreset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly breadId: { readonly column: 'breadId' };
+                readonly breadName: { readonly column: 'breadName' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly flourGrams: { readonly column: 'flourGrams' };
+                readonly id: { readonly column: 'id' };
+                readonly ingredients: { readonly column: 'ingredients' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly BreadRecipe: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly duration: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ingredients: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly steps: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'BreadRecipe';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly duration: { readonly column: 'duration' };
+                readonly id: { readonly column: 'id' };
+                readonly ingredients: { readonly column: 'ingredients' };
+                readonly name: { readonly column: 'name' };
+                readonly steps: { readonly column: 'steps' };
+              };
+            };
+          };
           readonly Recipe: {
             readonly fields: {
               readonly createdAt: {

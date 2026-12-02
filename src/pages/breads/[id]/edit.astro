@@ -1,0 +1,112 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import BreadForm from '../../../components/BreadForm.astro';
+import { getDb } from '../../../prisma/db';
+import { breadIngredients, parseBreadForm, type BreadErrors, type BreadFormValues } from '../../../lib/bread';
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+let recipe = null;
+let loadFailed = false;
+if (isValidId) {
+  try {
+    recipe = await getDb().orm.public.BreadRecipe.whereUnique({ id }).first();
+  } catch (err) {
+    console.error('Failed to load bread recipe:', err);
+    loadFailed = true;
+  }
+}
+
+const serializedIngredients = (ingredients: unknown): string =>
+  breadIngredients(ingredients).map((i) => `${i.name}: ${i.percent}`).join('\n');
+
+const initialValues: BreadFormValues = {
+  name: recipe?.name ?? '',
+  duration: recipe?.duration ?? '',
+  steps: recipe?.steps ?? '',
+  ingredients: recipe ? serializedIngredients(recipe.ingredients) : '',
+};
+
+let errors: BreadErrors = {};
+let values: BreadFormValues = initialValues;
+let submitError: string | null = null;
+
+if (Astro.request.method === 'POST' && recipe && !loadFailed) {
+  const result = parseBreadForm(await Astro.request.formData());
+
+  if (result.ok) {
+    try {
+      await getDb().orm.public.BreadRecipe.where({ id }).update(result.data);
+      if (isHtmx) {
+        // htmx swaps whatever comes back; 204 + HX-Redirect leaves the page.
+        return new Response(null, { status: 204, headers: { 'HX-Redirect': `/breads/${id}` } });
+      }
+      return Astro.redirect(`/breads/${id}`, 302);
+    } catch (err) {
+      console.error('Failed to update bread recipe:', err);
+      values = {
+        name: result.data.name,
+        duration: result.data.duration,
+        steps: result.data.steps,
+        ingredients: result.data.ingredients.map((i) => `${i.name}: ${i.percent}`).join('\n'),
+      };
+      submitError = "We couldn't save the bread recipe. Please try again.";
+      // htmx swaps 2xx only; for it the form (with the banner) comes back as a success.
+      if (!isHtmx) Astro.response.status = 500;
+    }
+  } else {
+    errors = result.errors;
+    values = result.values;
+    // htmx swaps 2xx responses only, so the re-rendered form has to come back as a success.
+    if (!isHtmx) Astro.response.status = 422;
+  }
+}
+
+if (loadFailed) Astro.response.status = 500;
+else if (!recipe) Astro.response.status = 404;
+---
+
+{
+  loadFailed ? (
+    isHtmx ? (
+      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        We couldn't load the bread recipe. Please try again in a moment.
+      </p>
+    ) : (
+      <Layout title="Edit bread recipe">
+        <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+          We couldn't load the bread recipe. Please try again in a moment.
+        </p>
+      </Layout>
+    )
+  ) : !recipe ? (
+    isHtmx ? (
+      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        No bread recipe with that id.
+      </p>
+    ) : (
+      <Layout title="Edit bread recipe">
+        <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+          No bread recipe with that id.
+        </p>
+      </Layout>
+    )
+  ) : (
+    isHtmx ? (
+      <BreadForm action={`/breads/${id}/edit`} submitLabel="Save changes" errors={errors} values={values} submitError={submitError} />
+    ) : (
+      <Layout title="Edit bread recipe">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <h1 class="text-2xl font-semibold tracking-tight">Edit: {recipe.name}</h1>
+          <a href={`/breads/${id}`} class="text-sm text-stone-600 underline underline-offset-4 dark:text-stone-400">
+            Back to recipe
+          </a>
+        </div>
+        <BreadForm action={`/breads/${id}/edit`} submitLabel="Save changes" errors={errors} values={values} submitError={submitError} />
+      </Layout>
+    )
+  )
+}

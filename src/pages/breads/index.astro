@@ -1,0 +1,67 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getDb } from '../../prisma/db';
+import { breadIngredients } from '../../lib/bread';
+
+let load;
+try {
+  const breads = await getDb().orm.public.BreadRecipe.orderBy((r) => r.id.desc()).all();
+  load = { ok: true as const, breads };
+} catch (err) {
+  console.error('Failed to load bread recipes:', err);
+  load = { ok: false as const };
+  Astro.response.status = 500;
+}
+---
+
+<Layout title="Bread calculator">
+  <div class="flex items-baseline justify-between gap-4">
+    <h1 class="text-2xl font-semibold tracking-tight">Bread calculator</h1>
+    <a
+      href="/breads/new"
+      class="rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+    >
+      Add bread recipe
+    </a>
+  </div>
+
+  {
+    load.ok ? (
+      load.breads.length === 0 ? (
+        <p class="mt-8 rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+          No bread recipes yet.
+        </p>
+      ) : (
+        <ul class="mt-6 space-y-3">
+          {load.breads.map((bread) => {
+            const ingredients = breadIngredients(bread.ingredients);
+            return (
+              <li class="rounded-lg border border-stone-200 bg-white transition-colors hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-600">
+                <a href={`/breads/${bread.id}`} class="block px-4 py-3">
+                  <span class="font-medium">{bread.name}</span>
+                  {bread.duration && (
+                    <span class="ml-2 inline-flex items-baseline rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                      {bread.duration}
+                    </span>
+                  )}
+                  <span class="mt-0.5 block text-sm text-stone-500 dark:text-stone-400">
+                    {ingredients.length === 0
+                      ? 'No ingredients listed'
+                      : ingredients.map((i) => `${i.name} ${i.percent}%`).join(' · ')}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    ) : (
+      <p
+        role="alert"
+        class="mt-8 rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+      >
+        We couldn't load bread recipes right now. Please try again in a moment.
+      </p>
+    )
+  }
+</Layout>
