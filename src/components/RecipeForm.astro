@@ -5,17 +5,22 @@ interface Props {
   errors?: RecipeErrors;
   values?: FormValues;
   submitError?: string | null;
+  /** Tags already used on other recipes — autocomplete suggestions. */
+  tagOptions?: string[];
 }
 
 const errors = Astro.props.errors ?? {};
-const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '' };
+const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '', labels: '' };
 const submitError = Astro.props.submitError ?? null;
+const tagOptions = Astro.props.tagOptions ?? [];
 
 const fieldClass =
   'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
 const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
 const errorClass = 'text-xs text-red-700 dark:text-red-400';
 ---
+
+
 
 <!--
   Posts to its own page. htmx gets back just this form (see src/pages/recipes/new.astro)
@@ -57,6 +62,35 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
     <textarea id="ingredients" name="ingredients" rows="8" class={fieldClass}>{values.ingredients}</textarea>
   </div>
 
+  <div class="space-y-1.5" data-chip-field>
+    <label class={labelClass} for="labels">Labels</label>
+    <div class="relative" data-chip-box>
+      <div data-chips class="mb-1 flex flex-wrap gap-1.5"></div>
+      <input
+        id="labels"
+        name="labels"
+        type="text"
+        value={values.labels}
+        maxlength="800"
+        placeholder="Type a tag and press Enter"
+        aria-invalid={errors.labels ? true : undefined}
+        aria-describedby="labels-suggest"
+        class={fieldClass}
+      />
+      <ul
+        id="labels-suggest"
+        data-suggest
+        role="listbox"
+        aria-label="Existing tags"
+        class="absolute z-10 mt-1 hidden w-full overflow-hidden rounded-md border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+      ></ul>
+    </div>
+    <p class="text-xs text-stone-500 dark:text-stone-400">
+      Press Enter or comma to add a tag. Suggestions are tags already used on other recipes.
+    </p>
+    {errors.labels && <p class={errorClass}>{errors.labels}</p>}
+  </div>
+
   <div class="space-y-1.5">
     <label class={labelClass} for="instructions">Method</label>
     <textarea
@@ -80,3 +114,156 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
     <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
   </div>
 </form>
+
+<script is:inline define:vars={{ tagOptions }}>
+  const field = document.getElementById('labels');
+  const chipsEl = document.querySelector('[data-chips]');
+  const suggestEl = document.querySelector('[data-suggest]');
+  // Hydration: the input may carry the raw comma-joined string (e.g. error re-render).
+  const committed = field.value.split(/[,\n]/).map((t) => t.trim()).filter(Boolean);
+  field.value = '';
+  let highlighted = -1;
+
+  const renderChips = () => {
+    chipsEl.innerHTML = '';
+    committed.forEach((tag, i) => {
+      const chip = document.createElement('span');
+      chip.className =
+        'inline-flex items-center gap-1 rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs text-stone-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200';
+      const label = document.createElement('span');
+      label.textContent = tag;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Remove ${tag}`);
+      remove.className = 'text-stone-400 hover:text-stone-700 dark:hover:text-stone-200';
+      remove.addEventListener('click', () => {
+        committed.splice(i, 1);
+        renderChips();
+        field.focus();
+      });
+      chip.append(label, remove);
+      chipsEl.appendChild(chip);
+    });
+  };
+
+  const suggestions = () => {
+    const typed = field.value.trim();
+    if (!typed) return [];
+    const taken = new Set(committed.map((t) => t.toLowerCase()));
+    return tagOptions
+      .filter((o) => o.toLowerCase().includes(typed.toLowerCase()) && !taken.has(o.toLowerCase()))
+      .slice(0, 8);
+  };
+
+  const hideSuggest = () => {
+    suggestEl.classList.add('hidden');
+    highlighted = -1;
+  };
+
+  const renderSuggest = () => {
+    const list = suggestions();
+    highlighted = -1;
+    suggestEl.innerHTML = '';
+    if (list.length === 0) {
+      hideSuggest();
+      return;
+    }
+    list.forEach((tag) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.textContent = tag;
+      li.className = 'cursor-pointer px-3 py-1.5 text-sm hover:bg-stone-100 dark:hover:bg-stone-800';
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        commitSegment(tag);
+      });
+      suggestEl.appendChild(li);
+    });
+    suggestEl.classList.remove('hidden');
+  };
+
+  // Add the tag, replacing any typed segment, and clear the input.
+  const commitSegment = (tag) => {
+    const existing = committed.findIndex((t) => t.toLowerCase() === tag.toLowerCase());
+    if (existing >= 0) committed.splice(existing, 1);
+    committed.push(tag);
+    field.value = '';
+    renderChips();
+    hideSuggest();
+    field.focus();
+  };
+
+  const addCurrentSegment = () => {
+    const seg = field.value.trim();
+    if (!seg) return;
+    const known = tagOptions.find((o) => o.toLowerCase() === seg.toLowerCase());
+    commitSegment(known ?? seg);
+  };
+
+  const fillHighlight = () => {
+    [...suggestEl.children].forEach((li, i) => {
+      li.classList.toggle('bg-stone-100', i === highlighted);
+      li.classList.toggle('dark:bg-stone-800', i === highlighted);
+      li.setAttribute('aria-selected', String(i === highlighted));
+    });
+  };
+
+  field.addEventListener('input', renderSuggest);
+
+  field.addEventListener('keydown', (e) => {
+    const list = suggestions();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (list.length === 0) return;
+      e.preventDefault();
+      highlighted = e.key === 'ArrowDown'
+        ? (highlighted + 1) % list.length
+        : (highlighted - 1 + list.length) % list.length;
+      fillHighlight();
+      return;
+    }
+    if (e.key === 'Enter' || e.key === 'Tab') {
+      if (list.length > 0) {
+        // Accept the highlighted suggestion, else the first one.
+        e.preventDefault();
+        commitSegment(list[highlighted >= 0 ? highlighted : 0]);
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCurrentSegment();
+      }
+      // Tab falls through — focus moves to the next field.
+      return;
+    }
+    if (e.key === 'Escape') {
+      hideSuggest();
+      return;
+    }
+    if (e.key === ',') {
+      e.preventDefault();
+      addCurrentSegment();
+      return;
+    }
+    if (e.key === 'Backspace' && !field.value) {
+      if (committed.length > 0) {
+        committed.pop();
+        renderChips();
+      }
+      return;
+    }
+  });
+
+  // Blur is the outside-click case: a suggestion click is a mousedown that is
+  // preventDefaulted, so focus never leaves the field and this doesn't fire.
+  field.addEventListener('blur', () => setTimeout(hideSuggest, 120));
+
+  // The no-JS path posts the raw string directly; with JS the chips hold the
+  // committed tags, so re-join before posting.
+  field.form.addEventListener('submit', () => {
+    const seg = field.value.trim();
+    field.value = [...committed, ...(seg ? [seg] : [])].join(', ');
+  });
+
+  renderChips();
+</script>

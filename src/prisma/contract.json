@@ -212,6 +212,13 @@
                   "kind": "scalar"
                 }
               },
+              "labels": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -234,6 +241,9 @@
                 },
                 "instructions": {
                   "column": "instructions"
+                },
+                "labels": {
+                  "column": "labels"
                 },
                 "name": {
                   "column": "name"
@@ -420,6 +430,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "labels": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "nullable": false
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -441,7 +460,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a9a458cbc855e86a8b67d39d68c9541419dd87020e736d5ee92a47abf058ad54"
+    "storageHash": "b84aa491763c5668c78d77ef5818bbe70f7854c1aa7a23ae7bc58dd58929e01b"
   },
   "capabilities": {
     "postgres": {

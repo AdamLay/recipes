@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getDb } from '../prisma/db';
-import { ingredientLines } from '../lib/recipes';
+import { ingredientLines, labelLines } from '../lib/recipes';
 
 let load;
 try {
@@ -35,10 +35,20 @@ try {
         <ul class="mt-6 space-y-3">
           {load.recipes.map((recipe) => {
             const ingredients = ingredientLines(recipe.ingredients);
+            const labels = labelLines(recipe.labels);
             return (
               <li class="rounded-lg border border-stone-200 bg-white transition-colors hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-600">
                 <a href={`/recipes/${recipe.id}`} class="block px-4 py-3">
                   <span class="font-medium">{recipe.name}</span>
+                  {labels.length > 0 && (
+                    <span class="mt-1 flex flex-wrap gap-1">
+                      {labels.map((label) => (
+                        <span class="rounded-full border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[11px] leading-tight text-stone-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
+                          {label}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <span class="mt-0.5 block text-sm text-stone-500 dark:text-stone-400">
                     {ingredients.length === 0 ? 'No ingredients listed' : `${ingredients.length} ingredients`}
                   </span>

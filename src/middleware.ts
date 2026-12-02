@@ -17,7 +17,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       } catch {
         return new Response('Forbidden', { status: 403 });
       }
-      const host = request.headers.get('host') ?? context.url.host;
+      const host = context.url.host;
       if (originHost !== host) {
         return new Response('Forbidden', { status: 403 });
       }

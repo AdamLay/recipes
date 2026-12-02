@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a9a458cbc855e86a8b67d39d68c9541419dd87020e736d5ee92a47abf058ad54'>;
+  StorageHashBase<'b84aa491763c5668c78d77ef5818bbe70f7854c1aa7a23ae7bc58dd58929e01b'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -327,6 +327,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Recipe']['id'];
     ingredients: FieldOutputTypes['public']['Recipe']['ingredients'];
     instructions: FieldOutputTypes['public']['Recipe']['instructions'];
+    labels: FieldOutputTypes['public']['Recipe']['labels'];
     name: FieldOutputTypes['public']['Recipe']['name'];
     readonly [RelationKeys]?: never;
   };
@@ -520,6 +521,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly labels: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -674,6 +685,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly labels: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -688,6 +703,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly ingredients: { readonly column: 'ingredients' };
                 readonly instructions: { readonly column: 'instructions' };
+                readonly labels: { readonly column: 'labels' };
                 readonly name: { readonly column: 'name' };
               };
             };

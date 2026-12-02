@@ -6,6 +6,9 @@ model Recipe {
   // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
   ingredients  Jsonb    @default(json`[]`)
   instructions String
+  // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
+  // Holds a list of tag strings, e.g. ["vegetarian", "meal-prep"].
+  labels       Jsonb    @default(json`[]`)
   createdAt    DateTime @default(now())
 }
 

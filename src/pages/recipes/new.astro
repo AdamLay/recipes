@@ -2,13 +2,25 @@
 import Layout from '../../layouts/Layout.astro';
 import RecipeForm from '../../components/RecipeForm.astro';
 import { getDb } from '../../prisma/db';
-import { emptyValues, parseRecipeForm, type RecipeErrors, type FormValues } from '../../lib/recipes';
+import { emptyValues, labelLines, parseRecipeForm, type RecipeErrors, type FormValues } from '../../lib/recipes';
 
 const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 
 let errors: RecipeErrors = {};
 let values: FormValues = emptyValues;
 let submitError: string | null = null;
+
+// Tags already used on other recipes, for the autocomplete suggestions.
+// Missing suggestions are not fatal — the form still works, just not seeded.
+let tagOptions: string[] = [];
+try {
+  const recipes = await getDb().orm.public.Recipe.orderBy((r) => r.id.desc()).all();
+  tagOptions = [...new Set(recipes.flatMap((r) => labelLines(r.labels)))].sort((a, b) =>
+    a.toLowerCase().localeCompare(b.toLowerCase()),
+  );
+} catch (err) {
+  console.error('Failed to load label suggestions:', err);
+}
 
 if (Astro.request.method === 'POST') {
   const result = parseRecipeForm(await Astro.request.formData());
@@ -27,6 +39,7 @@ if (Astro.request.method === 'POST') {
         name: result.data.name,
         ingredients: result.data.ingredients.join('\n'),
         instructions: result.data.instructions,
+        labels: result.data.labels.join(', '),
       };
       submitError = "We couldn't save the recipe. Please try again.";
       // htmx swaps 2xx only; for it the form (with the banner) comes back as a success.
@@ -43,11 +56,11 @@ if (Astro.request.method === 'POST') {
 
 {
   isHtmx ? (
-    <RecipeForm errors={errors} values={values} submitError={submitError} />
+    <RecipeForm errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
   ) : (
     <Layout title="Add recipe">
       <h1 class="mb-6 text-2xl font-semibold tracking-tight">Add recipe</h1>
-      <RecipeForm errors={errors} values={values} submitError={submitError} />
+      <RecipeForm errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
     </Layout>
   )
 }
