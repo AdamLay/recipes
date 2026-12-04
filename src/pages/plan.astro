@@ -98,66 +98,43 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
       value={weekParam(weekStart)}
       onchange="if (this.value) window.location = '/plan?week=' + this.value"
       aria-label="Jump to the week starting on this date"
-      class="rounded-md border border-stone-300 bg-white px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900"
+      class="input input-sm"
     />
   </div>
 
   <div class="mt-4 flex items-center justify-between gap-4">
-    <a
-      href={`/plan?week=${prevWeek}`}
-      class="rounded-md border border-stone-300 px-3 py-1.5 text-sm transition-colors hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
-    >
-      ← Previous week
-    </a>
+    <a href={`/plan?week=${prevWeek}`} class="btn btn-sm">← Previous week</a>
     <p class="text-center text-sm font-medium">{load.ok ? formatWeek(weekStart) : 'Week'}</p>
-    <a
-      href={`/plan?week=${nextWeek}`}
-      class="rounded-md border border-stone-300 px-3 py-1.5 text-sm transition-colors hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
-    >
-      Next week →
-    </a>
+    <a href={`/plan?week=${nextWeek}`} class="btn btn-sm">Next week →</a>
   </div>
 
   {
     weekParam(weekStart) !== thisWeek && (
       <p class="mt-2 text-center text-sm">
-        <a href="/plan" class="text-stone-600 underline dark:text-stone-400">
+        <a href="/plan" class="text-base-content/70 underline hover:text-base-content">
           Back to this week
         </a>
       </p>
     )
   }
 
-  {
-    saved && (
-      <p
-        class="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/50 dark:text-green-300"
-      >
-        Plan saved.
-      </p>
-    )
-  }
+  {saved && <div class="alert alert-success mt-4 text-sm">Plan saved.</div>}
 
-  {
-    saveError && (
-      <p
-        role="alert"
-        class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
-      >
-        {saveError}
-      </p>
-    )
-  }
+  {saveError && (
+    <div role="alert" class="alert alert-error mt-4 text-sm">
+      {saveError}
+    </div>
+  )}
 
   {
     load.ok && load.presets.length > 0 && (
       <div class="mt-4 space-y-2">
-        <label class="flex items-center gap-4 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-sm dark:border-stone-800 dark:bg-stone-900">
+        <label class="flex items-center gap-4 rounded-box border border-base-300 bg-base-100 px-4 py-2.5 text-sm">
           <span class="w-24 shrink-0 font-medium">Preset</span>
           <select
             aria-label="Load a preset into the days below"
             onchange={`if (this.value) window.location = '/plan?week=${weekParam(weekStart)}&preset=' + this.value`}
-            class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+            class="select select-sm w-full"
           >
             <option value="">— load a saved week… —</option>
             {load.presets.map((preset) => (
@@ -168,7 +145,7 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
           </select>
         </label>
         <p class="text-right text-sm">
-          <a href="/plan/presets" class="text-stone-600 underline dark:text-stone-400">
+          <a href="/plan/presets" class="text-base-content/70 underline hover:text-base-content">
             Manage presets
           </a>
         </p>
@@ -178,32 +155,26 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
 
   {
     load.ok && load.preset && (
-      <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
+      <p class="mt-2 text-sm text-base-content/60">
         Preset “{load.preset.name}” loaded — check the days, then save to keep it for this week.
       </p>
     )
   }
 
   {!load.ok ? (
-    <p
-      role="alert"
-      class="mt-8 rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
-    >
+    <div role="alert" class="alert alert-error mt-8 justify-center text-sm">
       We couldn't load the meal plan right now. Please try again in a moment.
-    </p>
+    </div>
   ) : load.recipes.length === 0 ? (
-    <p class="mt-8 rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+    <p class="mt-8 rounded-box border border-dashed border-base-300 bg-base-100 p-10 text-center text-sm text-base-content/60">
       Add some recipes first, then come back to plan the week.
     </p>
   ) : (
     <form method="post" class="mt-6 space-y-3">
       {DAY_NAMES.map((dayName, day) => (
-        <label class="flex items-center gap-4 rounded-lg border border-stone-200 bg-white px-4 py-2.5 dark:border-stone-800 dark:bg-stone-900">
+        <label class="flex items-center gap-4 rounded-box border border-base-300 bg-base-100 px-4 py-2.5">
           <span class="w-24 shrink-0 text-sm font-medium">{dayName}</span>
-          <select
-            name={`day${day}`}
-            class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900"
-          >
+          <select name={`day${day}`} class="select select-sm w-full">
             <option value="">— nothing planned —</option>
             {load.recipes.map((recipe) => (
               <option value={recipe.id} selected={shown.get(day) === recipe.id}>
@@ -215,19 +186,16 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
       ))}
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <label class="flex grow items-center gap-2 text-sm">
-          <span class="shrink-0 text-stone-600 dark:text-stone-400">Save as preset:</span>
+          <span class="shrink-0 text-base-content/60">Save as preset:</span>
           <input
             type="text"
             name="presetName"
             maxlength={100}
             placeholder="e.g. Week A (optional)"
-            class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+            class="input input-sm w-full"
           />
         </label>
-        <button
-          type="submit"
-          class="rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
-        >
+        <button type="submit" class="btn btn-sm btn-mono">
           Save plan for this week
         </button>
       </div>

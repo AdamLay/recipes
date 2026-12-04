@@ -1,14 +1,36 @@
 @import 'tailwindcss';
-
-/* Class-based dark mode so the toggle persists across pages via a `dark` class + localStorage. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-html.dark {
-  color-scheme: dark;
-}
+@plugin 'daisyui';
 
 /*
  * htmx puts .htmx-request on the element that made the request (the form), so the variant
  * has to match both that element and its descendants — Tailwind has no built-in variant for it.
  */
 @custom-variant htmx-request (&.htmx-request, .htmx-request &);
+
+/*
+ * Monochrome button: the app's design is black/white-inverted, so primary actions use
+ * daisyUI's own --btn-color/--btn-fg vars (hover/active states derive from them).
+ */
+@utility btn-mono {
+  --btn-color: var(--color-base-content);
+  --btn-fg: var(--color-base-100);
+}
+
+/*
+ * daisyUI's menu doesn't style aria-current, so mark the current page ourselves —
+ * the same inverted monochrome chip as btn-mono.
+ */
+.menu a[aria-current='page'] {
+  background-color: var(--color-base-content);
+  color: var(--color-base-100);
+}
+
+/*
+ * daisyUI gives a menu's .dropdown-content a margin-top, but that 8px dead zone sits
+ * outside the trigger's hover area: moving the mouse down to the panel releases :hover
+ * and closes the menu before it can be clicked. Close the gap (unlayered, so it beats
+ * daisyUI's layer) — trigger and panel then form one continuous hover target.
+ */
+.menu .dropdown-content {
+  margin-top: 0;
+}

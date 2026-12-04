@@ -29,6 +29,7 @@
     "@astrojs/check": "^0.9.12",
     "@prisma/cli-engine": "^0.10.4",
     "@types/node": "^26.6.11",
+    "daisyui": "^5.8.3",
     "prisma": "^8.0.0-rc.36",
     "typescript": "^6.0.3"
   },

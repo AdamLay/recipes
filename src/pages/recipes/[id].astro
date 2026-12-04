@@ -48,16 +48,16 @@ const added = recipe ? new Date(recipe.createdAt) : null;
 <Layout title={recipe ? recipe.name : 'Recipe not found'}>
   {
     loadFailed ? (
-      <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+      <div role="alert" class="alert alert-error justify-center text-sm">
         We couldn't load the recipe. Please try again in a moment.
-      </p>
+      </div>
     ) : recipe ? (
       <>
         <div class="flex items-start justify-between gap-4">
           <div>
             <h1 class="text-2xl font-semibold tracking-tight">{recipe.name}</h1>
             {added && !Number.isNaN(added.getTime()) && (
-              <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+              <p class="mt-1 text-sm text-base-content/60">
                 Added{' '}
                 <time datetime={added.toISOString()}>
                   {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(added)}
@@ -74,10 +74,7 @@ const added = recipe ? new Date(recipe.createdAt) : null;
             hx-confirm="Delete this recipe?"
             class="shrink-0"
           >
-            <button
-              type="submit"
-              class="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 htmx-request:opacity-60 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/50"
-            >
+            <button type="submit" class="btn btn-sm btn-ghost btn-error htmx-request:opacity-60">
               Delete
             </button>
           </form>
@@ -85,23 +82,21 @@ const added = recipe ? new Date(recipe.createdAt) : null;
 
         {labels.length > 0 && (
           <section class="mt-8">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Labels</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Labels</h2>
             <div class="mt-3 flex flex-wrap gap-1.5">
               {labels.map((label) => (
-                <span class="rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs text-stone-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
-                  {label}
-                </span>
+                <span class="badge badge-outline badge-sm">{label}</span>
               ))}
             </div>
           </section>
         )}
 
         <section class="mt-8">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Ingredients</h2>
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Ingredients</h2>
           {ingredients.length === 0 ? (
-            <p class="mt-3 text-sm text-stone-500 dark:text-stone-400">No ingredients listed.</p>
+            <p class="mt-3 text-sm text-base-content/60">No ingredients listed.</p>
           ) : (
-            <ul class="mt-3 space-y-1.5 border-l-2 border-stone-200 pl-4 text-sm dark:border-stone-700">
+            <ul class="mt-3 space-y-1.5 border-l-2 border-base-300 pl-4 text-sm">
               {ingredients.map((line) => (
                 <li>{line}</li>
               ))}
@@ -110,17 +105,17 @@ const added = recipe ? new Date(recipe.createdAt) : null;
         </section>
 
         <section class="mt-8">
-          <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">Method</h2>
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Method</h2>
           <div class="mt-3 text-sm leading-relaxed whitespace-pre-line">{recipe.instructions}</div>
         </section>
 
-        <a href="/" class="mt-10 inline-block text-sm text-stone-600 underline underline-offset-4 dark:text-stone-400">
+        <a href="/" class="mt-10 inline-block text-sm text-base-content/70 underline underline-offset-4 hover:text-base-content">
           All recipes
         </a>
       </>
     ) : (
-      <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
-        No recipe with that id. <a href="/" class="font-medium text-stone-900 underline dark:text-stone-100">All recipes</a>
+      <p class="rounded-box border border-dashed border-base-300 bg-base-100 p-10 text-center text-sm text-base-content/60">
+        No recipe with that id. <a href="/" class="font-medium text-base-content underline underline-offset-4">All recipes</a>
       </p>
     )
   }

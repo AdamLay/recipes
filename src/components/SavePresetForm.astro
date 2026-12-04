@@ -12,11 +12,6 @@ const action = Astro.props.action;
 const errors = Astro.props.errors ?? {};
 const values = Astro.props.values ?? { name: '', flour: '' };
 const submitError = Astro.props.submitError ?? null;
-
-const fieldClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
-const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
-const errorClass = 'text-xs text-red-700 dark:text-red-400';
 ---
 
 <!--
@@ -34,12 +29,12 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
   class="space-y-4"
 >
   {submitError && (
-    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+    <div role="alert" class="alert alert-error text-sm">
       {submitError}
-    </p>
+    </div>
   )}
-  <div class="space-y-1.5">
-    <label class={labelClass} for="preset-name">Preset name</label>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Preset name</legend>
     <input
       id="preset-name"
       name="name"
@@ -49,12 +44,12 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       required
       placeholder="e.g. 2 bagels"
       aria-invalid={errors.name ? true : undefined}
-      class={fieldClass}
+      class="input input-sm"
     />
-    {errors.name && <p class={errorClass}>{errors.name}</p>}
-  </div>
-  <div class="space-y-1.5">
-    <label class={labelClass} for="preset-flour">Flour amount (g)</label>
+    {errors.name && <p class="text-xs text-error">{errors.name}</p>}
+  </fieldset>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Flour amount (g)</legend>
     <input
       id="preset-flour"
       name="flour"
@@ -65,17 +60,17 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       value={values.flour}
       placeholder="e.g. 500"
       aria-invalid={errors.flour ? true : undefined}
-      class={fieldClass}
+      class="input input-sm"
     />
-    {errors.flour && <p class={errorClass}>{errors.flour}</p>}
-  </div>
+    {errors.flour && <p class="text-xs text-error">{errors.flour}</p>}
+  </fieldset>
   <div class="flex items-center gap-3">
     <button
       type="submit"
-      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+      class="btn btn-sm btn-mono htmx-request:pointer-events-none htmx-request:opacity-60"
     >
       Save preset
     </button>
-    <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
+    <span class="hidden text-xs text-base-content/60 htmx-request:inline">Saving…</span>
   </div>
 </form>

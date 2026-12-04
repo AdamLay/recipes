@@ -76,24 +76,24 @@ if (!loadFailed && recipe) {
 {
   loadFailed ? (
     isHtmx ? (
-      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+      <div role="alert" class="alert alert-error text-sm">
         We couldn't load the bread recipe. Please try again in a moment.
-      </p>
+      </div>
     ) : (
       <Layout title="Save preset">
-        <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        <div role="alert" class="alert alert-error justify-center text-sm">
           We couldn't load the bread recipe. Please try again in a moment.
-        </p>
+        </div>
       </Layout>
     )
   ) : !recipe ? (
     isHtmx ? (
-      <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+      <div role="alert" class="alert alert-error text-sm">
         No bread recipe with that id.
-      </p>
+      </div>
     ) : (
       <Layout title="Save preset">
-        <p class="rounded-lg border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+        <p class="rounded-box border border-dashed border-base-300 bg-base-100 p-10 text-center text-sm text-base-content/60">
           No bread recipe with that id.
         </p>
       </Layout>

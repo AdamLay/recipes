@@ -9,14 +9,16 @@ const { title } = Astro.props;
 
 const nav = [
   { href: '/', label: 'All recipes' },
-  { href: '/recipes/new', label: 'Add recipe' },
   { href: '/plan', label: 'Meal plan' },
-  { href: '/breads', label: 'Bread calculator' },
+];
+
+const breadNav = [
+  { href: '/breads', label: 'Calculator' },
   { href: '/breads/presets', label: 'Presets' },
 ];
 
 // Longest matching href wins so "/breads" doesn't stay current on "/breads/presets".
-const currentHref = nav.reduce(
+const currentHref = [...nav, ...breadNav].reduce(
   (best, item) => {
     const match =
       item.href === '/'
@@ -29,43 +31,65 @@ const currentHref = nav.reduce(
 ---
 
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en" data-theme="dark" class="h-full">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="A small recipe book — save recipes, tag ingredients, keep them close." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
-    <script is:inline>
-      document.documentElement.classList.add('dark');
-    </script>
     <script>
       import 'htmx.org';
     </script>
   </head>
-  <body class="flex min-h-full flex-col bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
-    <header class="border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-      <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-        <a href="/" class="text-lg font-semibold tracking-tight">Recipes</a>
-        <div>
-          <nav class="flex items-center gap-1 text-sm">
+  <body class="flex min-h-full flex-col bg-base-200 text-base-content antialiased">
+    <header class="border-b border-base-300 bg-base-100">
+      <div class="navbar mx-auto w-full max-w-3xl px-4">
+        <div class="navbar-start gap-1">
+          <a href="/" class="text-lg font-semibold tracking-tight">Recipes</a>
+          <ul class="menu menu-horizontal flex-wrap gap-1">
             {
               nav.map((item) => (
-                <a
-                  href={item.href}
-                  aria-current={currentHref === item.href ? 'page' : undefined}
-                  class:list={[
-                    'rounded-md px-3 py-1.5 transition-colors hover:bg-stone-100 dark:hover:bg-stone-800',
-                    currentHref === item.href
-                      ? 'bg-stone-900 text-white hover:bg-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-100'
-                      : 'text-stone-600 dark:text-stone-400',
-                  ]}
-                >
-                  {item.label}
-                </a>
+                <li>
+                  <a href={item.href} aria-current={currentHref === item.href ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
               ))
             }
-          </nav>
+            <li class="dropdown dropdown-hover">
+              <a href="/breads" aria-current={currentHref.startsWith('/breads') ? 'page' : undefined}>
+                Bread
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="size-3.5 opacity-50"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </a>
+              <ul class="dropdown-content menu w-40 rounded-box border border-base-300 bg-base-100 shadow-lg">
+                {
+                  breadNav.map((item) => (
+                    <li>
+                      <a href={item.href} aria-current={currentHref === item.href ? 'page' : undefined}>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="navbar-end">
+          <a href="/recipes/new" class="btn btn-sm btn-mono">Add recipe</a>
         </div>
       </div>
     </header>

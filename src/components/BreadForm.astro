@@ -14,11 +14,6 @@ const errors = Astro.props.errors ?? {};
 const submitLabel = Astro.props.submitLabel ?? 'Save bread recipe';
 const values = Astro.props.values ?? { name: '', duration: '', steps: '', ingredients: '' };
 const submitError = Astro.props.submitError ?? null;
-
-const fieldClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
-const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
-const errorClass = 'text-xs text-red-700 dark:text-red-400';
 ---
 
 <!--
@@ -36,12 +31,12 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
   class="space-y-6"
 >
   {submitError && (
-    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+    <div role="alert" class="alert alert-error text-sm">
       {submitError}
-    </p>
+    </div>
   )}
-  <div class="space-y-1.5">
-    <label class={labelClass} for="name">Name</label>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Name</legend>
     <input
       id="name"
       name="name"
@@ -50,14 +45,14 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       maxlength="200"
       required
       aria-invalid={errors.name ? true : undefined}
-      class={fieldClass}
+      class="input input-sm"
     />
-    {errors.name && <p class={errorClass}>{errors.name}</p>}
-  </div>
+    {errors.name && <p class="text-xs text-error">{errors.name}</p>}
+  </fieldset>
 
-  <div class="space-y-1.5">
-    <label class={labelClass} for="duration">Duration</label>
-    <p class="text-xs text-stone-500 dark:text-stone-400">
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Duration</legend>
+    <p class="label">
       How long the bread takes to prove and make, e.g. <code>4–5 hours</code>. Optional.
     </p>
     <input
@@ -68,14 +63,14 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       maxlength="200"
       placeholder="e.g. 4–5 hours"
       aria-invalid={errors.duration ? true : undefined}
-      class={fieldClass}
+      class="input input-sm"
     />
-    {errors.duration && <p class={errorClass}>{errors.duration}</p>}
-  </div>
+    {errors.duration && <p class="text-xs text-error">{errors.duration}</p>}
+  </fieldset>
 
-  <div class="space-y-1.5">
-    <label class={labelClass} for="steps">Steps / notes</label>
-    <p class="text-xs text-stone-500 dark:text-stone-400">
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Steps / notes</legend>
+    <p class="label">
       Any specific steps or notes for this type of bread — one per line. Optional.
     </p>
     <textarea
@@ -83,14 +78,13 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       name="steps"
       rows="6"
       aria-invalid={errors.steps ? true : undefined}
-      class={fieldClass}
-    >{values.steps}</textarea>
-    {errors.steps && <p class={errorClass}>{errors.steps}</p>}
-  </div>
+      class="textarea textarea-sm resize-y">{values.steps}</textarea>
+    {errors.steps && <p class="text-xs text-error">{errors.steps}</p>}
+  </fieldset>
 
-  <div class="space-y-1.5">
-    <label class={labelClass} for="ingredients">Ingredients</label>
-    <p class="text-xs text-stone-500 dark:text-stone-400">
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Ingredients</legend>
+    <p class="label">
       One per line, as a percent of the flour weight — e.g. <code>Water: 60</code>, <code>Salt: 2</code>.
       Flour itself is the 100% base and is not listed.
     </p>
@@ -99,18 +93,17 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       name="ingredients"
       rows="8"
       aria-invalid={errors.ingredients ? true : undefined}
-      class={fieldClass}
-    >{values.ingredients}</textarea>
-    {errors.ingredients && <p class={errorClass}>{errors.ingredients}</p>}
-  </div>
+      class="textarea textarea-sm resize-y">{values.ingredients}</textarea>
+    {errors.ingredients && <p class="text-xs text-error">{errors.ingredients}</p>}
+  </fieldset>
 
   <div class="flex items-center gap-3">
     <button
       type="submit"
-      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+      class="btn btn-sm btn-mono htmx-request:pointer-events-none htmx-request:opacity-60"
     >
       {submitLabel}
     </button>
-    <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
+    <span class="hidden text-xs text-base-content/60 htmx-request:inline">Saving…</span>
   </div>
 </form>

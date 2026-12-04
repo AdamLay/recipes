@@ -13,11 +13,6 @@ const errors = Astro.props.errors ?? {};
 const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '', labels: '' };
 const submitError = Astro.props.submitError ?? null;
 const tagOptions = Astro.props.tagOptions ?? [];
-
-const fieldClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-400 dark:focus:ring-stone-400/10';
-const labelClass = 'block text-sm font-medium text-stone-700 dark:text-stone-300';
-const errorClass = 'text-xs text-red-700 dark:text-red-400';
 ---
 
 
@@ -37,12 +32,12 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
   class="space-y-6"
 >
   {submitError && (
-    <p role="alert" class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+    <div role="alert" class="alert alert-error text-sm">
       {submitError}
-    </p>
+    </div>
   )}
-  <div class="space-y-1.5">
-    <label class={labelClass} for="name">Name</label>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Name</legend>
     <input
       id="name"
       name="name"
@@ -51,19 +46,21 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       maxlength="200"
       required
       aria-invalid={errors.name ? true : undefined}
-      class={fieldClass}
+      class="input input-sm"
     />
-    {errors.name && <p class={errorClass}>{errors.name}</p>}
-  </div>
+    {errors.name && <p class="text-xs text-error">{errors.name}</p>}
+  </fieldset>
 
-  <div class="space-y-1.5">
-    <label class={labelClass} for="ingredients">Ingredients</label>
-    <p class="text-xs text-stone-500 dark:text-stone-400">One per line.</p>
-    <textarea id="ingredients" name="ingredients" rows="8" class={fieldClass}>{values.ingredients}</textarea>
-  </div>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Ingredients</legend>
+    <p class="label">One per line.</p>
+    <textarea id="ingredients" name="ingredients" rows="8" class="textarea textarea-sm resize-y">
+      {values.ingredients}</textarea
+    >
+  </fieldset>
 
-  <div class="space-y-1.5" data-chip-field>
-    <label class={labelClass} for="labels">Labels</label>
+  <fieldset class="fieldset" data-chip-field>
+    <legend class="fieldset-legend">Labels</legend>
     <div class="relative" data-chip-box>
       <div data-chips class="mb-1 flex flex-wrap gap-1.5"></div>
       <input
@@ -75,43 +72,42 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
         placeholder="Type a tag and press Enter"
         aria-invalid={errors.labels ? true : undefined}
         aria-describedby="labels-suggest"
-        class={fieldClass}
+        class="input input-sm w-full"
       />
       <ul
         id="labels-suggest"
         data-suggest
         role="listbox"
         aria-label="Existing tags"
-        class="absolute z-10 mt-1 hidden w-full overflow-hidden rounded-md border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+        class="absolute z-10 mt-1 hidden w-full overflow-hidden rounded-box border border-base-300 bg-base-100 py-1 shadow-lg"
       ></ul>
     </div>
-    <p class="text-xs text-stone-500 dark:text-stone-400">
+    <p class="label">
       Press Enter or comma to add a tag. Suggestions are tags already used on other recipes.
     </p>
-    {errors.labels && <p class={errorClass}>{errors.labels}</p>}
-  </div>
+    {errors.labels && <p class="text-xs text-error">{errors.labels}</p>}
+  </fieldset>
 
-  <div class="space-y-1.5">
-    <label class={labelClass} for="instructions">Method</label>
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Method</legend>
     <textarea
       id="instructions"
       name="instructions"
       rows="12"
       required
       aria-invalid={errors.instructions ? true : undefined}
-      class={fieldClass}
-    >{values.instructions}</textarea>
-    {errors.instructions && <p class={errorClass}>{errors.instructions}</p>}
-  </div>
+      class="textarea textarea-sm resize-y">{values.instructions}</textarea>
+    {errors.instructions && <p class="text-xs text-error">{errors.instructions}</p>}
+  </fieldset>
 
   <div class="flex items-center gap-3">
     <button
       type="submit"
-      class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-stone-700 htmx-request:pointer-events-none htmx-request:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+      class="btn btn-sm btn-mono htmx-request:pointer-events-none htmx-request:opacity-60"
     >
       Save recipe
     </button>
-    <span class="hidden text-xs text-stone-500 htmx-request:inline dark:text-stone-400">Saving…</span>
+    <span class="hidden text-xs text-base-content/60 htmx-request:inline">Saving…</span>
   </div>
 </form>
 
@@ -128,15 +124,14 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
     chipsEl.innerHTML = '';
     committed.forEach((tag, i) => {
       const chip = document.createElement('span');
-      chip.className =
-        'inline-flex items-center gap-1 rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs text-stone-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200';
+      chip.className = 'badge badge-outline badge-sm gap-1';
       const label = document.createElement('span');
       label.textContent = tag;
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';
       remove.setAttribute('aria-label', `Remove ${tag}`);
-      remove.className = 'text-stone-400 hover:text-stone-700 dark:hover:text-stone-200';
+      remove.className = 'text-base-content/60 hover:text-base-content';
       remove.addEventListener('click', () => {
         committed.splice(i, 1);
         renderChips();
@@ -173,7 +168,7 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.textContent = tag;
-      li.className = 'cursor-pointer px-3 py-1.5 text-sm hover:bg-stone-100 dark:hover:bg-stone-800';
+      li.className = 'cursor-pointer px-3 py-1.5 text-sm hover:bg-base-content/10';
       li.addEventListener('mousedown', (e) => {
         e.preventDefault();
         commitSegment(tag);
@@ -203,8 +198,7 @@ const errorClass = 'text-xs text-red-700 dark:text-red-400';
 
   const fillHighlight = () => {
     [...suggestEl.children].forEach((li, i) => {
-      li.classList.toggle('bg-stone-100', i === highlighted);
-      li.classList.toggle('dark:bg-stone-800', i === highlighted);
+      li.classList.toggle('bg-base-content/10', i === highlighted);
       li.setAttribute('aria-selected', String(i === highlighted));
     });
   };
