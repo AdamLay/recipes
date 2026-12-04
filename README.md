@@ -44,15 +44,20 @@ To build just the app image: `docker build -t recipes .`
 
 ## Project layout
 
-- `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete)
+- `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete), `/plan` (weekly meal planner), `/plan/presets` (list + delete meal-plan presets)
 - `src/components/RecipeForm.astro` — the shared add/edit form
 - `src/lib/recipes.ts` — form parsing/validation + its tests (`src/lib/recipes.test.ts`)
 - `src/pages/breads/` — the bread calculator: `/breads` (list), `/breads/new` (create), `/breads/[id]` (detail + scale to a flour amount + save preset), `/breads/[id]/save` (preset save), `/breads/presets` (list of saved presets), `/breads/presets/[id]` (preset delete)
 - `src/components/BreadForm.astro` — the shared bread-recipe form; `src/components/SavePresetForm.astro` — the shared preset-save form
 - `src/lib/bread.ts` — baker's-percentage parsing/derivation + preset snapshot parsing + its tests (`src/lib/bread.test.ts`)
+- `src/lib/mealplan.ts` — week arithmetic + meal-plan form/entries parsing + its tests (`src/lib/mealplan.test.ts`)
 
 Bread recipes are stored as ingredients as a percent of the flour weight (flour is the 100% base), with an optional free-text `duration` (e.g. "4–5 hours") and free-text `steps` (one step per line) alongside the name. On a bread's detail page, entering a flour amount derives each ingredient: `grams = flour × percent / 100`. From a calculated result you can save a named preset (e.g. "2 bagels"): a snapshot of the derived amounts that survives edits to the recipe (spelled-out source name kept as display, plus a link to the source recipe by id). Presets are listed and deleted at `/breads/presets`.
 - `src/prisma/` — contract + ORM bootstrap (`db.ts`, generated `contract.json`/`.d.ts`)
+
+The meal planner lives at `/plan`: pick a recipe for each day (Monday–Sunday) of a week and save. A plan is keyed by the Monday of its week (`?week=YYYY-MM-DD`, any day of the week works); saving replaces that week's plan. Recipe names are snapshotted at save time, so a planned day still shows its meal after the recipe is deleted. Navigate weeks with the previous/next links, the "back to this week" link, or the date picker to jump to any week ("the week starting Monday the Nth").
+
+Optionally, a save can also store the week as a named **preset** (`MealPlanPreset`, e.g. "Week A"): fill in the "Save as preset" field and save. Re-saving with the same name updates that preset. The "Preset" dropdown on `/plan` loads a saved week into the day selects (`?preset=<id>`) without saving anything — review the days, then save to apply it to that week. Presets are listed, viewed, and deleted at `/plan/presets`.
 - `src/middleware.ts` — CSRF origin check + response security headers
 - `migrations/` — SQL migrations (apply with `pnpm exec prisma db migrate`)
 

@@ -12,7 +12,7 @@
     "start": "node ./dist/server/entry.mjs",
     "astro": "astro",
     "contract:emit": "prisma contract emit",
-    "test": "node --test src/lib/recipes.test.ts src/lib/bread.test.ts",
+    "test": "node --test src/lib/recipes.test.ts src/lib/bread.test.ts src/lib/mealplan.test.ts",
     "check": "astro check"
   },
   "dependencies": {

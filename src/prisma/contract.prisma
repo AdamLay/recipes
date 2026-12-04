@@ -12,6 +12,26 @@ model Recipe {
   createdAt    DateTime @default(now())
 }
 
+model MealPlan {
+  id        Int      @id @default(autoincrement())
+  // The Monday of the planned week, normalised to 00:00 UTC. Identifies the week.
+  weekStart DateTime @unique
+  // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
+  // Holds [{ "day": 0, "recipeId": 3, "recipeName": "Chili" }] — day 0=Mon..6=Sun,
+  // only days that have a meal. recipeName is a snapshot so deleted recipes still display.
+  entries   Jsonb    @default(json`[]`)
+  createdAt DateTime @default(now())
+}
+
+model MealPlanPreset {
+  id        Int      @id @default(autoincrement())
+  name      String
+  // Same shape as MealPlan.entries: [{ "day": 0, "recipeId": 3, "recipeName": "Chili" }].
+  // recipeName is a snapshot so deleted recipes still display.
+  entries   Jsonb    @default(json`[]`)
+  createdAt DateTime @default(now())
+}
+
 model BreadRecipe {
   id          Int      @id @default(autoincrement())
   name        String

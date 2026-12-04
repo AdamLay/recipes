@@ -1,0 +1,27 @@
+---
+import { getDb } from '../../../prisma/db';
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+if (Astro.request.method === 'POST') {
+  if (!isValidId) {
+    return new Response('Bad request', { status: 400 });
+  }
+  try {
+    await getDb().orm.public.MealPlanPreset.where({ id }).delete();
+  } catch (err) {
+    console.error('Failed to delete meal plan preset:', err);
+    return new Response('Failed to delete meal plan preset', { status: 500 });
+  }
+  if (isHtmx) {
+    // htmx swaps whatever comes back; 204 + HX-Redirect leaves the page via the redirect header.
+    return new Response(null, { status: 204, headers: { 'HX-Redirect': '/plan/presets' } });
+  }
+  return Astro.redirect('/plan/presets', 302);
+}
+
+return Astro.redirect('/plan/presets', 302);
+---

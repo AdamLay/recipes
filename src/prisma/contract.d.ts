@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b84aa491763c5668c78d77ef5818bbe70f7854c1aa7a23ae7bc58dd58929e01b'>;
+  StorageHashBase<'efcae4effd99cf87d1c56a27dcb98a97f893fd0c8c47c5d73ad1c3f6cfc20f36'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -322,6 +322,20 @@ export namespace Models {
     steps: FieldOutputTypes['public']['BreadRecipe']['steps'];
     readonly [RelationKeys]?: never;
   };
+  export type public_MealPlan = {
+    createdAt: FieldOutputTypes['public']['MealPlan']['createdAt'];
+    entries: FieldOutputTypes['public']['MealPlan']['entries'];
+    id: FieldOutputTypes['public']['MealPlan']['id'];
+    weekStart: FieldOutputTypes['public']['MealPlan']['weekStart'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_MealPlanPreset = {
+    createdAt: FieldOutputTypes['public']['MealPlanPreset']['createdAt'];
+    entries: FieldOutputTypes['public']['MealPlanPreset']['entries'];
+    id: FieldOutputTypes['public']['MealPlanPreset']['id'];
+    name: FieldOutputTypes['public']['MealPlanPreset']['name'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Recipe = {
     createdAt: FieldOutputTypes['public']['Recipe']['createdAt'];
     id: FieldOutputTypes['public']['Recipe']['id'];
@@ -337,6 +351,8 @@ export declare const models: {
   public: {
     BreadPreset: Models.public_BreadPreset;
     BreadRecipe: Models.public_BreadRecipe;
+    MealPlan: Models.public_MealPlan;
+    MealPlanPreset: Models.public_MealPlanPreset;
     Recipe: Models.public_Recipe;
   };
 };
@@ -485,6 +501,91 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly MealPlan: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly entries: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly weekStart: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['weekStart'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly MealPlanPreset: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly entries: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Recipe: {
               columns: {
                 readonly createdAt: {
@@ -561,6 +662,11 @@ type ContractBase = Omit<
     readonly BreadRecipe: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BreadRecipe';
+    };
+    readonly MealPlan: { readonly namespace: 'public' & NamespaceId; readonly model: 'MealPlan' };
+    readonly MealPlanPreset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MealPlanPreset';
     };
     readonly Recipe: { readonly namespace: 'public' & NamespaceId; readonly model: 'Recipe' };
   };
@@ -660,6 +766,80 @@ type ContractBase = Omit<
                 readonly ingredients: { readonly column: 'ingredients' };
                 readonly name: { readonly column: 'name' };
                 readonly steps: { readonly column: 'steps' };
+              };
+            };
+          };
+          readonly MealPlan: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly entries: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly weekStart: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'MealPlan';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entries: { readonly column: 'entries' };
+                readonly id: { readonly column: 'id' };
+                readonly weekStart: { readonly column: 'weekStart' };
+              };
+            };
+          };
+          readonly MealPlanPreset: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly entries: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'MealPlanPreset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entries: { readonly column: 'entries' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
               };
             };
           };
