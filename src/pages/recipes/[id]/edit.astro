@@ -1,0 +1,121 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import RecipeForm from '../../../components/RecipeForm.astro';
+import { getDb } from '../../../prisma/db';
+import { ingredientLines, labelLines, parseRecipeForm, type RecipeErrors, type FormValues } from '../../../lib/recipes';
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+const isValidId = Number.isInteger(id) && id > 0;
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+
+let recipe = null;
+let loadFailed = false;
+if (isValidId) {
+  try {
+    recipe = await getDb().orm.public.Recipe.whereUnique({ id }).first();
+  } catch (err) {
+    console.error('Failed to load recipe:', err);
+    loadFailed = true;
+  }
+}
+
+// Tags already used on other recipes, for the autocomplete suggestions.
+// Missing suggestions are not fatal — the form still works, just not seeded.
+let tagOptions: string[] = [];
+try {
+  const recipes = await getDb().orm.public.Recipe.orderBy((r) => r.id.desc()).all();
+  tagOptions = [...new Set(recipes.flatMap((r) => labelLines(r.labels)))].sort((a, b) =>
+    a.toLowerCase().localeCompare(b.toLowerCase()),
+  );
+} catch (err) {
+  console.error('Failed to load label suggestions:', err);
+}
+
+const initialValues: FormValues = {
+  name: recipe?.name ?? '',
+  ingredients: ingredientLines(recipe?.ingredients).join('\n'),
+  instructions: recipe?.instructions ?? '',
+  labels: labelLines(recipe?.labels).join(', '),
+};
+
+let errors: RecipeErrors = {};
+let values: FormValues = initialValues;
+let submitError: string | null = null;
+
+if (Astro.request.method === 'POST' && recipe && !loadFailed) {
+  const result = parseRecipeForm(await Astro.request.formData());
+
+  if (result.ok) {
+    try {
+      await getDb().orm.public.Recipe.where({ id }).update(result.data);
+      if (isHtmx) {
+        // htmx swaps whatever comes back; 204 + HX-Redirect leaves the page.
+        return new Response(null, { status: 204, headers: { 'HX-Redirect': `/recipes/${id}` } });
+      }
+      return Astro.redirect(`/recipes/${id}`, 302);
+    } catch (err) {
+      console.error('Failed to update recipe:', err);
+      values = {
+        name: result.data.name,
+        ingredients: result.data.ingredients.join('\n'),
+        instructions: result.data.instructions,
+        labels: result.data.labels.join(', '),
+      };
+      submitError = "We couldn't save the recipe. Please try again.";
+      // htmx swaps 2xx only; for it the form (with the banner) comes back as a success.
+      if (!isHtmx) Astro.response.status = 500;
+    }
+  } else {
+    errors = result.errors;
+    values = result.values;
+    // htmx swaps 2xx responses only, so the re-rendered form has to come back as a success.
+    if (!isHtmx) Astro.response.status = 422;
+  }
+}
+
+if (loadFailed) Astro.response.status = 500;
+else if (!recipe) Astro.response.status = 404;
+---
+
+{
+  loadFailed ? (
+    isHtmx ? (
+      <div role="alert" class="alert alert-error text-sm">
+        We couldn't load the recipe. Please try again in a moment.
+      </div>
+    ) : (
+      <Layout title="Edit recipe">
+        <div role="alert" class="alert alert-error justify-center text-sm">
+          We couldn't load the recipe. Please try again in a moment.
+        </div>
+      </Layout>
+    )
+  ) : !recipe ? (
+    isHtmx ? (
+      <div role="alert" class="alert alert-error text-sm">
+        No recipe with that id.
+      </div>
+    ) : (
+      <Layout title="Edit recipe">
+        <p class="rounded-box border border-dashed border-base-300 bg-base-100 p-10 text-center text-sm text-base-content/60">
+          No recipe with that id.
+        </p>
+      </Layout>
+    )
+  ) : (
+    isHtmx ? (
+      <RecipeForm action={`/recipes/${id}/edit`} submitLabel="Save changes" errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
+    ) : (
+      <Layout title="Edit recipe">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <h1 class="text-2xl font-semibold tracking-tight">Edit: {recipe.name}</h1>
+          <a href={`/recipes/${id}`} class="text-sm text-base-content/70 underline underline-offset-4 hover:text-base-content">
+            Back to recipe
+          </a>
+        </div>
+        <RecipeForm action={`/recipes/${id}/edit`} submitLabel="Save changes" errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
+      </Layout>
+    )
+  )
+}

@@ -56,11 +56,11 @@ if (Astro.request.method === 'POST') {
 
 {
   isHtmx ? (
-    <RecipeForm errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
+    <RecipeForm action="/recipes/new" errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
   ) : (
     <Layout title="Add recipe">
       <h1 class="mb-6 text-2xl font-semibold tracking-tight">Add recipe</h1>
-      <RecipeForm errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
+      <RecipeForm action="/recipes/new" errors={errors} values={values} submitError={submitError} tagOptions={tagOptions} />
     </Layout>
   )
 }

@@ -44,7 +44,7 @@ To build just the app image: `docker build -t recipes .`
 
 ## Project layout
 
-- `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete), `/plan` (weekly meal planner), `/plan/presets` (list + delete meal-plan presets)
+- `src/pages/` — routes: `/` (all recipes), `/recipes/new` (create), `/recipes/[id]` (detail, delete), `/recipes/[id]/edit` (edit), `/plan` (weekly meal planner), `/plan/presets` (list + delete meal-plan presets)
 - `src/components/RecipeForm.astro` — the shared add/edit form
 - `src/lib/recipes.ts` — form parsing/validation + its tests (`src/lib/recipes.test.ts`)
 - `src/pages/breads/` — the bread calculator: `/breads` (list), `/breads/new` (create), `/breads/[id]` (detail + scale to a flour amount + save preset), `/breads/[id]/save` (preset save), `/breads/presets` (list of saved presets), `/breads/presets/[id]` (preset delete)

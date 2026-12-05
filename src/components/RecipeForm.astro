@@ -2,13 +2,17 @@
 import type { FormValues, RecipeErrors } from '../lib/recipes';
 
 interface Props {
+  action: string;
   errors?: RecipeErrors;
   values?: FormValues;
   submitError?: string | null;
+  submitLabel?: string;
   /** Tags already used on other recipes — autocomplete suggestions. */
   tagOptions?: string[];
 }
 
+const action = Astro.props.action;
+const submitLabel = Astro.props.submitLabel ?? 'Save recipe';
 const errors = Astro.props.errors ?? {};
 const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '', labels: '' };
 const submitError = Astro.props.submitError ?? null;
@@ -25,8 +29,8 @@ const tagOptions = Astro.props.tagOptions ?? [];
 <form
   id="recipe-form"
   method="post"
-  action="/recipes/new"
-  hx-post="/recipes/new"
+  action={action}
+  hx-post={action}
   hx-target="#recipe-form"
   hx-swap="outerHTML"
   class="space-y-6"
@@ -105,7 +109,7 @@ const tagOptions = Astro.props.tagOptions ?? [];
       type="submit"
       class="btn btn-sm btn-mono htmx-request:pointer-events-none htmx-request:opacity-60"
     >
-      Save recipe
+      {submitLabel}
     </button>
     <span class="hidden text-xs text-base-content/60 htmx-request:inline">Saving…</span>
   </div>
