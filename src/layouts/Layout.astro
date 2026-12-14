@@ -47,7 +47,9 @@ const currentHref = [...nav, ...breadNav].reduce(
       <div class="navbar mx-auto w-full max-w-3xl px-4">
         <div class="navbar-start gap-1">
           <a href="/" class="text-lg font-semibold tracking-tight">Recipes</a>
-          <ul class="menu menu-horizontal flex-wrap gap-1">
+        </div>
+        <div class="navbar-end">
+          <ul class="menu menu-horizontal menu-xs flex-nowrap gap-1 whitespace-nowrap">
             {
               nav.map((item) => (
                 <li>
@@ -57,7 +59,7 @@ const currentHref = [...nav, ...breadNav].reduce(
                 </li>
               ))
             }
-            <li class="dropdown dropdown-hover">
+            <li class="dropdown dropdown-hover dropdown-end">
               <a href="/breads" aria-current={currentHref.startsWith('/breads') ? 'page' : undefined}>
                 Bread
                 <svg
@@ -87,9 +89,6 @@ const currentHref = [...nav, ...breadNav].reduce(
               </ul>
             </li>
           </ul>
-        </div>
-        <div class="navbar-end">
-          <a href="/recipes/new" class="btn btn-sm btn-mono">Add recipe</a>
         </div>
       </div>
     </header>

@@ -1,17 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getDb } from '../prisma/db';
 import {
-  DAY_NAMES,
-  formatWeek,
-  mondayOf,
-  parseMealPlanForm,
-  parsePresetName,
-  parseWeekParam,
-  planEntries,
-  shiftWeek,
-  weekParam,
+DAY_NAMES,
+dayLabel,
+formatWeek,
+mondayOf,
+parseMealPlanForm,
+parsePresetName,
+parseWeekParam,
+planEntries,
+shiftWeek,
+weekParam,
 } from '../lib/mealplan';
+import { groupByTags, labelLines } from '../lib/recipes';
+import { getDb } from '../prisma/db';
 
 // The week being planned: ?week=YYYY-MM-DD (any day of that week), default = this week.
 const weekStart = parseWeekParam(Astro.url.searchParams.get('week')) ?? mondayOf(new Date());
@@ -31,7 +33,10 @@ try {
   const plan = preset ? null : await getDb().orm.public.MealPlan.where({ weekStart }).first();
   const entries = preset ? planEntries(preset.entries) : planEntries(plan?.entries);
   const assigned = new Map<number, number>(entries.map((e) => [e.day, e.recipeId]));
-  load = { ok: true as const, recipes, presets, preset, assigned };
+  const groups = groupByTags(
+    recipes.map((recipe) => ({ id: recipe.id, name: recipe.name, tags: labelLines(recipe.labels) })),
+  );
+  load = { ok: true as const, recipes, groups, presets, preset, assigned };
 } catch (err) {
   console.error('Failed to load meal plan:', err);
   load = { ok: false as const };
@@ -103,7 +108,7 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
   </div>
 
   <div class="mt-4 flex items-center justify-between gap-4">
-    <a href={`/plan?week=${prevWeek}`} class="btn btn-sm">← Previous week</a>
+    <a href={`/plan?week=${prevWeek}`} class="btn btn-sm">← Prev week</a>
     <p class="text-center text-sm font-medium">{load.ok ? formatWeek(weekStart) : 'Week'}</p>
     <a href={`/plan?week=${nextWeek}`} class="btn btn-sm">Next week →</a>
   </div>
@@ -177,13 +182,17 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
         const selected = load.recipes.find((recipe) => recipe.id === shown.get(day));
         return (
           <label class="flex items-center gap-4 rounded-box border border-base-300 bg-base-100 px-4 py-2.5">
-            <span class="w-24 shrink-0 text-sm font-medium">{dayName}</span>
+            <span class="w-28 shrink-0 text-sm font-medium">{dayLabel(weekStart, day)}</span>
             <select name={`day${day}`} class="select select-sm w-full">
               <option value="">— nothing planned —</option>
-              {load.recipes.map((recipe) => (
-                <option value={recipe.id} selected={selected?.id === recipe.id}>
-                  {recipe.name}
-                </option>
+              {load.groups.map((group) => (
+                <optgroup label={group.tag}>
+                  {group.items.map((recipe) => (
+                    <option value={recipe.id} selected={selected?.id === recipe.id}>
+                      {recipe.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <a

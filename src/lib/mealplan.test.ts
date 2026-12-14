@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  dayLabel,
   formatWeek,
   mondayOf,
   parseMealPlanForm,
@@ -38,6 +39,26 @@ test('parseWeekParam rejects missing and malformed values', () => {
 
 test('formatWeek renders the Monday–Sunday span', () => {
   assert.equal(formatWeek(new Date('2026-12-07T00:00:00.000Z')), 'Monday 7 Dec 2026 – Sunday 13 Dec 2026');
+});
+
+test('dayLabel renders "Monday 7th" with the right ordinal suffix', () => {
+  const monday = new Date('2026-12-07T00:00:00.000Z');
+  assert.equal(dayLabel(monday, 0), 'Monday 7th');
+  assert.equal(dayLabel(monday, 2), 'Wednesday 9th');
+  assert.equal(dayLabel(monday, 6), 'Sunday 13th');
+  // 1st/2nd/3rd vs "th" for 11th–13th and month rollover
+  const monthStart = new Date('2026-11-30T00:00:00.000Z'); // Monday 30 Nov
+  assert.equal(dayLabel(monthStart, 0), 'Monday 30th');
+  assert.equal(dayLabel(monthStart, 1), 'Tuesday 1st');
+  assert.equal(dayLabel(monthStart, 2), 'Wednesday 2nd');
+  assert.equal(dayLabel(monthStart, 3), 'Thursday 3rd');
+  assert.equal(dayLabel(monthStart, 4), 'Friday 4th');
+  assert.equal(dayLabel(monthStart, 5), 'Saturday 5th');
+  assert.equal(dayLabel(monthStart, 6), 'Sunday 6th');
+  const teensStart = new Date('2026-01-05T00:00:00.000Z'); // Monday 5 Jan
+  assert.equal(dayLabel(teensStart, 6), 'Sunday 11th');
+  assert.equal(dayLabel(new Date('2026-01-11T00:00:00.000Z'), 1), 'Tuesday 12th');
+  assert.equal(dayLabel(new Date('2026-01-11T00:00:00.000Z'), 2), 'Wednesday 13th');
 });
 
 test('planEntries drops malformed rows', () => {

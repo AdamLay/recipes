@@ -12,6 +12,16 @@ export const DAY_NAMES = [
   'Sunday',
 ] as const;
 
+export const DAY_NAMES_SHORT = [
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+] as const;
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** A week's Monday as a `YYYY-MM-DD` string (the `?week=` query param format). */
@@ -48,9 +58,19 @@ export function parseWeekParam(value: string | null | undefined): Date | null {
 export function formatWeek(weekStart: Date): string {
   const sunday = new Date(weekStart);
   sunday.setUTCDate(sunday.getUTCDate() + 6);
-  const fmt = (d: Date) =>
-    `${DAY_NAMES[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  //const fmt = (d: Date) => `${DAY_NAMES_SHORT[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  const fmt = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
   return `${fmt(weekStart)} – ${fmt(sunday)}`;
+}
+
+/** "Monday 25th" — the day-name label for `day` (0 = Monday) in the week starting at `weekStart`. */
+export function dayLabel(weekStart: Date, day: number): string {
+  const date = new Date(weekStart);
+  date.setUTCDate(date.getUTCDate() + day);
+  const n = date.getUTCDate();
+  const suffix =
+    n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
+  return `${DAY_NAMES[day]} ${n}${suffix}`;
 }
 
 /** One planned day: 0 = Monday … 6 = Sunday, with the recipe name snapshotted at save time. */
