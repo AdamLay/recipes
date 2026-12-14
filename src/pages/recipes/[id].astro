@@ -117,7 +117,11 @@ const added = recipe ? new Date(recipe.createdAt) : null;
 
         <section class="mt-8">
           <h2 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Method</h2>
-          <div class="mt-3 text-sm leading-relaxed whitespace-pre-line">{recipe.instructions}</div>
+          {recipe.instructions === '' ? (
+            <p class="mt-3 text-sm text-base-content/60">No method listed yet.</p>
+          ) : (
+            <div class="mt-3 text-sm leading-relaxed whitespace-pre-line">{recipe.instructions}</div>
+          )}
         </section>
 
         <a href="/" class="mt-10 inline-block text-sm text-base-content/70 underline underline-offset-4 hover:text-base-content">

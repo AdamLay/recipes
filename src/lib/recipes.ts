@@ -70,6 +70,39 @@ export function labelLines(value: unknown): string[] {
   return out;
 }
 
+export interface TagGroup<T> {
+  /** Display tag; "No tags" for the group of untagged recipes. */
+  tag: string;
+  items: T[];
+}
+
+/**
+ * Group recipes by tag for the index page: groups alphabetical by tag
+ * (case-insensitive), items within a group by name, and untagged recipes in a
+ * final "No tags" group so no recipe is dropped from the listing.
+ */
+export function groupByTags<T extends { name: string; tags: string[] }>(recipes: T[]): TagGroup<T>[] {
+  const compare = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' });
+  const groups = new Map<string, { tag: string; items: T[] }>();
+  const untagged: T[] = [];
+  for (const recipe of recipes) {
+    if (recipe.tags.length === 0) {
+      untagged.push(recipe);
+      continue;
+    }
+    for (const tag of recipe.tags) {
+      const key = tag.toLowerCase();
+      const group = groups.get(key) ?? { tag, items: [] };
+      groups.set(key, group);
+      group.items.push(recipe);
+    }
+  }
+  const sorted = [...groups.values()].sort((a, b) => compare(a.tag, b.tag));
+  for (const group of sorted) group.items.sort((a, b) => compare(a.name, b.name));
+  if (untagged.length > 0) sorted.push({ tag: 'No tags', items: untagged.sort((a, b) => compare(a.name, b.name)) });
+  return sorted;
+}
+
 const field = (form: FormData, key: string): string => String(form.get(key) ?? '');
 
 export function parseRecipeForm(
@@ -97,9 +130,8 @@ export function parseRecipeForm(
   } else if (name.length > 200) {
     errors.name = 'Keep the name under 200 characters.';
   }
-  if (instructions === '') {
-    errors.instructions = 'Write down how to make it.';
-  }
+  // Ingredients and method are intentionally optional — a recipe can be
+  // planned now and filled in later.
   if (labels.length > MAX_LABELS) {
     errors.labels = `Keep labels to ${MAX_LABELS} or fewer.`;
   } else if (labels.some((label) => label.length > MAX_LABEL_LENGTH)) {

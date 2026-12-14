@@ -171,19 +171,32 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
     </p>
   ) : (
     <form method="post" class="mt-6 space-y-3">
-      {DAY_NAMES.map((dayName, day) => (
-        <label class="flex items-center gap-4 rounded-box border border-base-300 bg-base-100 px-4 py-2.5">
-          <span class="w-24 shrink-0 text-sm font-medium">{dayName}</span>
-          <select name={`day${day}`} class="select select-sm w-full">
-            <option value="">— nothing planned —</option>
-            {load.recipes.map((recipe) => (
-              <option value={recipe.id} selected={shown.get(day) === recipe.id}>
-                {recipe.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      {DAY_NAMES.map((dayName, day) => {
+        // Only offer "View" when the select actually shows a live recipe — a saved
+        // pick can outlive the recipe it points at, and then the select shows nothing.
+        const selected = load.recipes.find((recipe) => recipe.id === shown.get(day));
+        return (
+          <label class="flex items-center gap-4 rounded-box border border-base-300 bg-base-100 px-4 py-2.5">
+            <span class="w-24 shrink-0 text-sm font-medium">{dayName}</span>
+            <select name={`day${day}`} class="select select-sm w-full">
+              <option value="">— nothing planned —</option>
+              {load.recipes.map((recipe) => (
+                <option value={recipe.id} selected={selected?.id === recipe.id}>
+                  {recipe.name}
+                </option>
+              ))}
+            </select>
+            <a
+              href={selected ? `/recipes/${selected.id}` : undefined}
+              data-view-link={`${day}`}
+              aria-label={`View the recipe planned for ${dayName}`}
+              class={`btn btn-sm btn-ghost shrink-0${selected ? '' : ' hidden'}`}
+            >
+              View
+            </a>
+          </label>
+        );
+      })}
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <label class="flex grow items-center gap-2 text-sm">
           <span class="shrink-0 text-base-content/60">Save as preset:</span>
@@ -201,4 +214,17 @@ const shown = assignedOverride ?? (load.ok ? load.assigned : new Map<number, num
       </div>
     </form>
   )}
+
+  <script>
+    // Keep each day's "View" link pointing at the recipe its select currently shows.
+    document.querySelectorAll<HTMLSelectElement>('select[name^="day"]').forEach((select) => {
+      const link = select.parentElement?.querySelector<HTMLAnchorElement>('[data-view-link]');
+      if (!link) return;
+      select.addEventListener('change', () => {
+        const id = select.value;
+        link.classList.toggle('hidden', id === '');
+        if (id !== '') link.href = `/recipes/${id}`;
+      });
+    });
+  </script>
 </Layout>

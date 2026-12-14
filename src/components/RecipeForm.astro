@@ -50,7 +50,7 @@ const tagOptions = Astro.props.tagOptions ?? [];
       maxlength="200"
       required
       aria-invalid={errors.name ? true : undefined}
-      class="input input-sm"
+      class="input input-sm w-full"
     />
     {errors.name && <p class="text-xs text-error">{errors.name}</p>}
   </fieldset>
@@ -58,9 +58,7 @@ const tagOptions = Astro.props.tagOptions ?? [];
   <fieldset class="fieldset">
     <legend class="fieldset-legend">Ingredients</legend>
     <p class="label">One per line.</p>
-    <textarea id="ingredients" name="ingredients" rows="8" class="textarea textarea-sm resize-y">
-      {values.ingredients}</textarea
-    >
+    <textarea id="ingredients" name="ingredients" rows="8" class="textarea textarea-sm w-full resize-y">{values.ingredients}</textarea>
   </fieldset>
 
   <fieldset class="fieldset" data-chip-field>
@@ -119,9 +117,8 @@ const tagOptions = Astro.props.tagOptions ?? [];
       id="instructions"
       name="instructions"
       rows="12"
-      required
       aria-invalid={errors.instructions ? true : undefined}
-      class="textarea textarea-sm resize-y">{values.instructions}</textarea>
+      class="textarea textarea-sm w-full resize-y">{values.instructions}</textarea>
     {errors.instructions && <p class="text-xs text-error">{errors.instructions}</p>}
   </fieldset>
 

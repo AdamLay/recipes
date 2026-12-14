@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { difficultyStars, ingredientLines, labelLines, parseRecipeForm } from './recipes.ts';
+import { difficultyStars, groupByTags, ingredientLines, labelLines, parseRecipeForm } from './recipes.ts';
 
 test('ingredientLines drops blanks and non-lists', () => {
   assert.deepEqual(ingredientLines([' 2 cups flour ', '', null, '1 tsp salt']), ['2 cups flour', '1 tsp salt']);
@@ -9,12 +9,23 @@ test('ingredientLines drops blanks and non-lists', () => {
   assert.deepEqual(ingredientLines({ nope: true }), []);
 });
 
-test('parseRecipeForm rejects a missing name and instructions', () => {
+test('parseRecipeForm rejects a missing name', () => {
   const result = parseRecipeForm(new FormData());
   assert.equal(result.ok, false);
   if (result.ok) assert.fail('should not be ok');
   assert.equal(result.errors.name, 'Give the recipe a name.');
-  assert.equal(result.errors.instructions, 'Write down how to make it.');
+  assert.equal(result.errors.instructions, undefined);
+});
+
+test('parseRecipeForm accepts a skeleton recipe with no ingredients or method', () => {
+  const form = new FormData();
+  form.set('name', 'Plan: Sunday roast');
+
+  const result = parseRecipeForm(form);
+  assert.equal(result.ok, true);
+  if (!result.ok) assert.fail('should be ok');
+  assert.deepEqual(result.data.ingredients, []);
+  assert.equal(result.data.instructions, '');
 });
 
 test('labelLines drops blanks and non-lists', () => {
@@ -109,4 +120,47 @@ test('parseRecipeForm rejects a difficulty outside 1–5', () => {
 test('difficultyStars renders filled and empty stars', () => {
   assert.equal(difficultyStars(3), '★★★☆☆');
   assert.equal(difficultyStars(5), '★★★★★');
+});
+
+test('groupByTags groups by tag, case-insensitively, alphabetical by tag', () => {
+  const groups = groupByTags([
+    { name: 'Pie', tags: ['baking'] },
+    { name: 'Bread', tags: ['BAKING', 'vegan'] },
+    { name: 'Curry', tags: ['dinner'] },
+  ]);
+  assert.deepEqual(
+    groups.map((g) => ({ tag: g.tag, names: g.items.map((i) => i.name) })),
+    [
+      { tag: 'baking', names: ['Bread', 'Pie'] },
+      { tag: 'dinner', names: ['Curry'] },
+      { tag: 'vegan', names: ['Bread'] },
+    ],
+  );
+});
+
+test('groupByTags shows a multi-tag recipe in each group', () => {
+  const recipe = { name: 'Hummus', tags: ['dip', 'vegan'] };
+  const groups = groupByTags([recipe]);
+  assert.deepEqual(groups.map((g) => g.tag), ['dip', 'vegan']);
+  assert.ok(groups.every((g) => g.items[0] === recipe));
+});
+
+test('groupByTags orders items by name and puts untagged last', () => {
+  const groups = groupByTags([
+    { name: 'Zucchini bread', tags: [] },
+    { name: 'Banana bread', tags: ['baking'] },
+    { name: 'Apple pie', tags: ['baking'] },
+    { name: 'Apricot tart', tags: [] },
+  ]);
+  assert.deepEqual(
+    groups.map((g) => ({ tag: g.tag, names: g.items.map((i) => i.name) })),
+    [
+      { tag: 'baking', names: ['Apple pie', 'Banana bread'] },
+      { tag: 'No tags', names: ['Apricot tart', 'Zucchini bread'] },
+    ],
+  );
+});
+
+test('groupByTags returns [] for no recipes', () => {
+  assert.deepEqual(groupByTags([]), []);
 });
