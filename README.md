@@ -4,7 +4,7 @@ A small recipe book built with Astro (server-rendered), Tailwind CSS v4,
 htmx, and Postgres via Prisma's ORM bindings.
 
 Recipes are stored in a `recipes` table with a name, ingredients (one per line),
-and instructions.
+instructions, optional labels, and an optional 1–5 star difficulty rating.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ingredientLines, labelLines, parseRecipeForm } from './recipes.ts';
+import { difficultyStars, ingredientLines, labelLines, parseRecipeForm } from './recipes.ts';
 
 test('ingredientLines drops blanks and non-lists', () => {
   assert.deepEqual(ingredientLines([' 2 cups flour ', '', null, '1 tsp salt']), ['2 cups flour', '1 tsp salt']);
@@ -77,5 +77,36 @@ test('parseRecipeForm splits ingredients one per line', () => {
     ingredients: ['1 cup flour', '2 eggs'],
     instructions: 'Mix. Fry.',
     labels: [],
+    difficulty: null,
   });
+});
+
+test('parseRecipeForm accepts a 1–5 star difficulty', () => {
+  const form = new FormData();
+  form.set('name', 'Bread');
+  form.set('instructions', 'Bake.');
+  form.set('difficulty', '4');
+
+  const result = parseRecipeForm(form);
+  assert.equal(result.ok, true);
+  if (!result.ok) assert.fail('should be ok');
+  assert.equal(result.data.difficulty, 4);
+});
+
+test('parseRecipeForm rejects a difficulty outside 1–5', () => {
+  const form = new FormData();
+  form.set('name', 'Bread');
+  form.set('instructions', 'Bake.');
+  form.set('difficulty', '9');
+
+  const result = parseRecipeForm(form);
+  assert.equal(result.ok, false);
+  if (result.ok) assert.fail('should not be ok');
+  assert.equal(result.errors.difficulty, 'Pick a difficulty from 1 to 5 stars, or leave it unset.');
+  assert.equal(result.values.difficulty, '9');
+});
+
+test('difficultyStars renders filled and empty stars', () => {
+  assert.equal(difficultyStars(3), '★★★☆☆');
+  assert.equal(difficultyStars(5), '★★★★★');
 });

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'efcae4effd99cf87d1c56a27dcb98a97f893fd0c8c47c5d73ad1c3f6cfc20f36'>;
+  StorageHashBase<'298df8ef9ee9ed614c82ae1bbccb8f8b6dab3ad624c9a178b23ba53f8de4920b'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -338,6 +338,7 @@ export namespace Models {
   };
   export type public_Recipe = {
     createdAt: FieldOutputTypes['public']['Recipe']['createdAt'];
+    difficulty: FieldOutputTypes['public']['Recipe']['difficulty'];
     id: FieldOutputTypes['public']['Recipe']['id'];
     ingredients: FieldOutputTypes['public']['Recipe']['ingredients'];
     instructions: FieldOutputTypes['public']['Recipe']['instructions'];
@@ -594,6 +595,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly difficulty: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -853,6 +860,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly difficulty: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -880,6 +891,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly difficulty: { readonly column: 'difficulty' };
                 readonly id: { readonly column: 'id' };
                 readonly ingredients: { readonly column: 'ingredients' };
                 readonly instructions: { readonly column: 'instructions' };

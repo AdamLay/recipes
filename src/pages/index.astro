@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getDb } from '../prisma/db';
-import { ingredientLines, labelLines } from '../lib/recipes';
+import { difficultyStars, ingredientLines, labelLines } from '../lib/recipes';
 
 let load;
 try {
@@ -35,6 +35,14 @@ try {
               <li class="card border border-base-300 bg-base-100 transition-colors hover:border-base-content/40">
                 <a href={`/recipes/${recipe.id}`} class="block p-4">
                   <span class="font-medium">{recipe.name}</span>
+                  {recipe.difficulty != null && (
+                    <span
+                      class="ml-2 align-middle text-sm text-warning"
+                      title={`Difficulty ${recipe.difficulty} out of 5`}
+                    >
+                      {difficultyStars(recipe.difficulty)}
+                    </span>
+                  )}
                   {labels.length > 0 && (
                     <span class="mt-1 flex flex-wrap gap-1">
                       {labels.map((label) => (

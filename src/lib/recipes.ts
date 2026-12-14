@@ -7,6 +7,8 @@ export interface RecipeFields {
   ingredients: string[];
   instructions: string;
   labels: string[];
+  /** 1–5 stars, or null when unrated. */
+  difficulty: number | null;
 }
 
 /** What the add-recipe form re-renders with when validation fails. */
@@ -17,11 +19,23 @@ export interface FormValues {
   instructions: string;
   /** Raw comma-separated tag text. */
   labels: string;
+  /** Raw difficulty form value: '' or '1'–'5'. */
+  difficulty: string;
 }
 
 export type RecipeErrors = Partial<Record<keyof FormValues, string>>;
 
-export const emptyValues: FormValues = { name: '', ingredients: '', instructions: '', labels: '' };
+export const emptyValues: FormValues = { name: '', ingredients: '', instructions: '', labels: '', difficulty: '' };
+
+/** Read-only star display, e.g. 3 → "★★★☆☆". */
+export function difficultyStars(difficulty: number): string {
+  return '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty);
+}
+
+/** FormValues re-render helper: unrated → '' (no star checked). */
+export function difficultyInput(difficulty: number | null | undefined): string {
+  return difficulty == null ? '' : String(difficulty);
+}
 
 export const MAX_LABELS = 20;
 export const MAX_LABEL_LENGTH = 40;
@@ -65,7 +79,18 @@ export function parseRecipeForm(
   const instructions = field(form, 'instructions').trim();
   const labelsRaw = field(form, 'labels');
   const labels = labelLines(labelsRaw.split(/[,\n]/));
+  const difficultyRaw = field(form, 'difficulty').trim();
   const errors: RecipeErrors = {};
+
+  let difficulty: number | null = null;
+  if (difficultyRaw !== '') {
+    const n = Number(difficultyRaw);
+    if (!Number.isInteger(n) || n < 1 || n > 5) {
+      errors.difficulty = 'Pick a difficulty from 1 to 5 stars, or leave it unset.';
+    } else {
+      difficulty = n;
+    }
+  }
 
   if (name === '') {
     errors.name = 'Give the recipe a name.';
@@ -85,7 +110,14 @@ export function parseRecipeForm(
     return {
       ok: false,
       errors,
-      values: { ...emptyValues, name, ingredients: field(form, 'ingredients'), instructions, labels: labelsRaw },
+      values: {
+        ...emptyValues,
+        name,
+        ingredients: field(form, 'ingredients'),
+        instructions,
+        labels: labelsRaw,
+        difficulty: difficultyRaw,
+      },
     };
   }
 
@@ -96,6 +128,7 @@ export function parseRecipeForm(
       instructions,
       ingredients: ingredientLines(field(form, 'ingredients').split('\n')),
       labels,
+      difficulty,
     },
   };
 }

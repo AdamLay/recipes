@@ -14,7 +14,7 @@ interface Props {
 const action = Astro.props.action;
 const submitLabel = Astro.props.submitLabel ?? 'Save recipe';
 const errors = Astro.props.errors ?? {};
-const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '', labels: '' };
+const values = Astro.props.values ?? { name: '', ingredients: '', instructions: '', labels: '', difficulty: '' };
 const submitError = Astro.props.submitError ?? null;
 const tagOptions = Astro.props.tagOptions ?? [];
 ---
@@ -90,6 +90,27 @@ const tagOptions = Astro.props.tagOptions ?? [];
       Press Enter or comma to add a tag. Suggestions are tags already used on other recipes.
     </p>
     {errors.labels && <p class="text-xs text-error">{errors.labels}</p>}
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Difficulty</legend>
+    <!-- daisyUI rating: checking a star lights it and every star before it.
+         The invisible first radio (value "") clears the rating. -->
+    <div class="rating rating-md">
+      <input type="radio" name="difficulty" value="" class="rating-hidden" aria-label="No difficulty rating" checked={!values.difficulty} />
+      {[1, 2, 3, 4, 5].map((n) => (
+        <input
+          type="radio"
+          name="difficulty"
+          value={n}
+          class="mask mask-star-2"
+          aria-label={`${n} star${n === 1 ? '' : 's'}`}
+          checked={values.difficulty === String(n)}
+        />
+      ))}
+    </div>
+    <p class="label">Optional. Leave unset if the recipe has no difficulty rating.</p>
+    {errors.difficulty && <p class="text-xs text-error">{errors.difficulty}</p>}
   </fieldset>
 
   <fieldset class="fieldset">

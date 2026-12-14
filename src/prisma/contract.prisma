@@ -9,6 +9,8 @@ model Recipe {
   // jsonb, not json: a plain `json` column cannot be compared in .where() at all.
   // Holds a list of tag strings, e.g. ["vegetarian", "meal-prep"].
   labels       Jsonb    @default(json`[]`)
+  // How hard the recipe is to make, 1–5 stars. Null = not rated.
+  difficulty   Int?
   createdAt    DateTime @default(now())
 }
 

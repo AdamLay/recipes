@@ -310,6 +310,13 @@
                   }
                 }
               },
+              "difficulty": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -351,6 +358,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "difficulty": {
+                  "column": "difficulty"
                 },
                 "id": {
                   "column": "id"
@@ -629,6 +639,11 @@
                     "precision": 3
                   }
                 },
+                "difficulty": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -682,7 +697,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "efcae4effd99cf87d1c56a27dcb98a97f893fd0c8c47c5d73ad1c3f6cfc20f36"
+    "storageHash": "298df8ef9ee9ed614c82ae1bbccb8f8b6dab3ad624c9a178b23ba53f8de4920b"
   },
   "capabilities": {
     "postgres": {

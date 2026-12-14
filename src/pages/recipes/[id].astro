@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getDb } from '../../prisma/db';
-import { ingredientLines, labelLines } from '../../lib/recipes';
+import { difficultyStars, ingredientLines, labelLines } from '../../lib/recipes';
 
 const rawId = Astro.params.id ?? '';
 const id = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
@@ -62,6 +62,14 @@ const added = recipe ? new Date(recipe.createdAt) : null;
                 <time datetime={added.toISOString()}>
                   {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(added)}
                 </time>
+              </p>
+            )}
+            {recipe.difficulty != null && (
+              <p class="mt-1 text-sm text-base-content/60">
+                Difficulty{' '}
+                <span class="text-warning" aria-label={`Difficulty ${recipe.difficulty} out of 5`}>
+                  {difficultyStars(recipe.difficulty)}
+                </span>
               </p>
             )}
             <p class="mt-3">

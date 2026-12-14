@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import RecipeForm from '../../components/RecipeForm.astro';
 import { getDb } from '../../prisma/db';
-import { emptyValues, labelLines, parseRecipeForm, type RecipeErrors, type FormValues } from '../../lib/recipes';
+import { emptyValues, difficultyInput, labelLines, parseRecipeForm, type RecipeErrors, type FormValues } from '../../lib/recipes';
 
 const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 
@@ -40,6 +40,7 @@ if (Astro.request.method === 'POST') {
         ingredients: result.data.ingredients.join('\n'),
         instructions: result.data.instructions,
         labels: result.data.labels.join(', '),
+        difficulty: difficultyInput(result.data.difficulty),
       };
       submitError = "We couldn't save the recipe. Please try again.";
       // htmx swaps 2xx only; for it the form (with the banner) comes back as a success.
